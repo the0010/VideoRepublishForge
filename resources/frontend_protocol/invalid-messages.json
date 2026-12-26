@@ -1,0 +1,62 @@
+[
+  {
+    "name": "boolean-version",
+    "frame": "{\"protocol_major\":true,\"protocol_minor\":0,\"session_id\":\"fixture-session\",\"type\":\"request\",\"request_id\":\"request-1\",\"method\":\"app.bootstrap\",\"payload\":{}}",
+    "expected_code": "invalid_message"
+  },
+  {
+    "name": "missing-request-id",
+    "frame": "{\"protocol_major\":1,\"protocol_minor\":0,\"session_id\":\"fixture-session\",\"type\":\"request\",\"method\":\"app.bootstrap\",\"payload\":{}}",
+    "expected_code": "invalid_message"
+  },
+  {
+    "name": "unknown-envelope-field",
+    "frame": "{\"protocol_major\":1,\"protocol_minor\":0,\"session_id\":\"fixture-session\",\"type\":\"request\",\"request_id\":\"request-1\",\"method\":\"app.bootstrap\",\"payload\":{},\"secret\":\"must-not-echo\"}",
+    "expected_code": "invalid_message"
+  },
+  {
+    "name": "array-payload",
+    "frame": "{\"protocol_major\":1,\"protocol_minor\":0,\"session_id\":\"fixture-session\",\"type\":\"request\",\"request_id\":\"request-1\",\"method\":\"app.bootstrap\",\"payload\":[]}",
+    "expected_code": "invalid_message"
+  },
+  {
+    "name": "duplicate-key",
+    "frame": "{\"type\":\"hello\",\"type\":\"hello\",\"protocol_major\":1,\"protocol_minor\":0,\"session_id\":\"fixture-session\",\"payload\":{}}",
+    "expected_code": "invalid_message"
+  },
+  {
+    "name": "nonfinite-json",
+    "frame": "{\"protocol_major\":1,\"protocol_minor\":0,\"session_id\":\"fixture-session\",\"type\":\"request\",\"request_id\":\"request-1\",\"method\":\"app.bootstrap\",\"payload\":{\"number\":NaN}}",
+    "expected_code": "invalid_message"
+  },
+  {
+    "name": "integer-out-of-range",
+    "frame": "{\"protocol_major\":1,\"protocol_minor\":0,\"session_id\":\"fixture-session\",\"type\":\"request\",\"request_id\":\"request-1\",\"method\":\"app.bootstrap\",\"payload\":{\"value\":9223372036854775808}}",
+    "expected_code": "invalid_message"
+  },
+  {
+    "name": "success-with-error",
+    "frame": "{\"protocol_major\":1,\"protocol_minor\":0,\"session_id\":\"fixture-session\",\"type\":\"response\",\"request_id\":\"request-1\",\"ok\":true,\"payload\":{},\"error\":{\"code\":\"internal_error\",\"message\":\"failed\",\"actions\":[]}}",
+    "expected_code": "invalid_message"
+  },
+  {
+    "name": "event-without-sequence",
+    "frame": "{\"protocol_major\":1,\"protocol_minor\":0,\"session_id\":\"fixture-session\",\"type\":\"event\",\"event\":\"tasks.completed\",\"stream_id\":\"task-1\",\"payload\":{}}",
+    "expected_code": "invalid_message"
+  },
+  {
+    "name": "non-object-root",
+    "frame": "[]",
+    "expected_code": "invalid_message"
+  },
+  {
+    "name": "invalid-json",
+    "frame": "not-json",
+    "expected_code": "invalid_json"
+  },
+  {
+    "name": "empty-line",
+    "frame": "",
+    "expected_code": "invalid_json"
+  }
+]

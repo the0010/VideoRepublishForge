@@ -1,0 +1,13 @@
+PyQt5==5.15.11
+chardet>=5.0.0
+requests>=2.28.0
+PyQt-Fluent-Widgets==1.11.2
+darkdetect
+rookiepy>=0.5.6
+# 纯 Python Hunspell（MPL-2.0）：本地拼写检查，避免 Windows 原生 DLL 打包风险。
+# 缺失时 core.subtitle_checks 会退化为“词典不可用”，不影响重复字幕/重复词检测。
+spylls>=0.1.7
+# B 站投稿的 upos 分片并发上传（media_sink/bili/client.py 的 _upload）依赖它。
+# 这是投稿功能从 biliup 移植时唯一新增的运行时依赖：口令登录（rsa）与封面裁剪
+# （Pillow）都已被裁剪或改用 tools/ffmpeg.exe，只有 aiohttp 无法规避。
+aiohttp>=3.9.0

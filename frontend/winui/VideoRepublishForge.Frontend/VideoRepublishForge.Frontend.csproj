@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    WinUI 3 front end, UNPACKAGED (no MSIX) and with the standard title bar (no Mica, no custom chrome).
+
+    UNVERIFIED: this project has never been compiled (no .NET SDK on the authoring machine).
+    Properties below follow the public WinUI 3 / Windows App SDK unpackaged template and are tracked
+    as "pending measurement" in docs/winui-p1-prototype-notes-20261025.md.
+
+    Architecture: only x64 is declared. x86 / ARM64 are NOT claimed until built and run (plan 8.2).
+    Always build with -p:Platform=x64 (build.ps1 does this).
+    Deployment: framework-dependent by default; pass -p:VrfSelfContained=true -r win-x64
+    (build.ps1 -SelfContained) to try the self-contained variant.
+  -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>VideoRepublishForge.Frontend</RootNamespace>
+    <AssemblyName>VideoRepublishForge.Frontend</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+  </PropertyGroup>
+
+  <!--
+    File properties shown by Explorer and Task Manager. AssemblyName stays VideoRepublishForge.Frontend on purpose:
+    subforge_app/frontend_launch.py and the winui-executable option look for VideoRepublishForge.Frontend.exe, so the exe name is a
+    compatibility contract; only the product metadata carries the product name. AssemblyTitle becomes the file description.
+  -->
+  <PropertyGroup>
+    <Product>VideoRepublishForge</Product>
+    <AssemblyTitle>VideoRepublishForge</AssemblyTitle>
+    <Company>VideoRepublishForge</Company>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <!--
+    Application icon (docs/winui-ui-parity-plan-20261030.md section 4.1). The .ico is a BUILD PRODUCT: build.ps1 renders it from
+    resources/branding/videorepublishforge.svg (frontend/winui/branding/make_icon.py) into local_data/build/winui/branding and
+    passes the path as -p:VrfAppIcon. It is never in the source tree. Without the property (a direct dotnet build) or without the
+    file nothing is set, and MainWindow skips SetIcon when Assets\VideoRepublishForge.ico is not next to the exe.
+  -->
+  <PropertyGroup Condition="'$(VrfAppIcon)' != '' and Exists('$(VrfAppIcon)')">
+    <ApplicationIcon>$(VrfAppIcon)</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(VrfAppIcon)' != '' and Exists('$(VrfAppIcon)')">
+    <Content Include="$(VrfAppIcon)" Link="Assets\VideoRepublishForge.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(VrfSelfContained)' == 'true'">
+    <SelfContained>true</SelfContained>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VideoRepublishForge.Contracts\VideoRepublishForge.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

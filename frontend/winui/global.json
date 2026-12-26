@@ -1,0 +1,8 @@
+{
+  "_comment_1": "Pinned to the .NET SDK that was actually used for the P1 build self-check: 8.0.426 (project-local install under local_data/cache/dotnet/sdk; the global dotnet only has runtimes). rollForward=latestFeature allows later 8.0.x feature bands, never 9.x.",
+  "_comment_2": "Unknown top-level properties such as these _comment keys are ignored by the dotnet host.",
+  "sdk": {
+    "version": "8.0.426",
+    "rollForward": "latestFeature"
+  }
+}

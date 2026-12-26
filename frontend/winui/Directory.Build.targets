@@ -1,0 +1,19 @@
+<Project>
+
+  <!--
+    Normalize before comparing and include a trailing separator. Windows paths
+    are case-insensitive; a sibling named winui-other must not match winui/.
+  -->
+  <Target Name="VrfGuardBuildRoot" BeforeTargets="Restore;BeforeBuild;BeforeRebuild">
+    <Error Condition="'$(VrfBuildRootMissing)' == 'true'"
+           Text="Use build.ps1 so managed build paths are resolved by project Python, or pass an explicit managed VrfBuildRoot." />
+    <Error Condition="!$([System.String]::Copy('$(VrfBuildRoot)').ToUpperInvariant().StartsWith($([System.String]::Copy('$(VrfAllowedBuildRoot)').ToUpperInvariant())))"
+           Text="VrfBuildRoot must remain below the managed local_data/build/winui directory." />
+    <ItemGroup>
+      <VrfOutputPath Include="$(BaseOutputPath);$(BaseIntermediateOutputPath);$(MSBuildProjectExtensionsPath)" />
+    </ItemGroup>
+    <Error Condition="!$([System.String]::Copy($([MSBuild]::NormalizeDirectory('%(VrfOutputPath.Identity)'))).ToUpperInvariant().StartsWith($([System.String]::Copy('$(VrfAllowedBuildRoot)').ToUpperInvariant())))"
+           Text="An output or intermediate path escaped the managed build directory." />
+  </Target>
+
+</Project>

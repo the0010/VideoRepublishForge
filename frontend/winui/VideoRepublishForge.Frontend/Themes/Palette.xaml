@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Colour palette of the WinUI front end: every Vrf*Brush, in Light / Dark / HighContrast.
+        Values mirror the Qt front end's gui/design_tokens.py and gui/components/task_state_badge.py (read-only reference);
+        tests/frontend_bridge/test_frontend_sources.py compares them. Native control resource keys are mapped onto these
+        brushes by ControlMap.xaml; this file never names a native key.
+
+        Appearance.cs re-colours / re-opacifies these brush instances IN PLACE (through Infrastructure/TokenRegistry.cs, which
+        finds the Light/Dark dictionaries by the VrfPaletteMarker entry). Which brush gets which opacity is listed in
+        Infrastructure/TokenGroups.cs: only fills; text, icon, line and accent-mark brushes are never given an Opacity.
+        Mica is not used.
+
+        Values that Appearance.cs overwrites at run time (accent family, VrfOnAccentBrush, VrfAccentSoftBrush) are the defaults for
+        the default accent #F16B52: on-accent #17191B (white would only reach 3.0:1), soft = mix(surface, accent, 0.09 light / 0.12 dark).
+    -->
+
+    <ResourceDictionary.ThemeDictionaries>
+
+        <ResourceDictionary x:Key="Light">
+            <x:String x:Key="VrfPaletteMarker">1</x:String>
+
+            <!-- Core tokens (gui/design_tokens.py _LIGHT) -->
+            <SolidColorBrush x:Key="VrfAppBackgroundBrush" Color="#F3F2EE" />
+            <SolidColorBrush x:Key="VrfSurfaceBrush" Color="#FFFEFA" />
+            <SolidColorBrush x:Key="VrfSidebarBrush" Color="#EAE9E4" />
+            <SolidColorBrush x:Key="VrfTextBrush" Color="#202323" />
+            <SolidColorBrush x:Key="VrfMutedBrush" Color="#646865" />
+            <SolidColorBrush x:Key="VrfLineBrush" Color="#D4D6CF" />
+            <SolidColorBrush x:Key="VrfHoverBrush" Color="#E8E8E1" />
+            <SolidColorBrush x:Key="VrfSelectedBrush" Color="#EEEEE7" />
+            <SolidColorBrush x:Key="VrfAccentBrush" Color="#F16B52" />
+            <SolidColorBrush x:Key="VrfDangerBrush" Color="#CD3E28" />
+            <SolidColorBrush x:Key="VrfDangerSoftBrush" Color="#F6E8E1" />
+
+            <!-- Accent family. Opaque marks (indicators, links, switches): VrfAccentBrush and the 0.9 / 0.8 alpha tones. -->
+            <SolidColorBrush x:Key="VrfAccentHoverBrush" Color="#E6F16B52" />
+            <SolidColorBrush x:Key="VrfAccentPressedBrush" Color="#CCF16B52" />
+            <SolidColorBrush x:Key="VrfOnAccentBrush" Color="#17191B" />
+            <!-- Accent fills (accent button): control opacity, never below TokenGroups.AccentFillFloor. -->
+            <SolidColorBrush x:Key="VrfAccentFillBrush" Color="#F16B52" />
+            <SolidColorBrush x:Key="VrfAccentFillHoverBrush" Color="#E6F16B52" />
+            <SolidColorBrush x:Key="VrfAccentFillPressedBrush" Color="#CCF16B52" />
+            <SolidColorBrush x:Key="VrfAccentSoftBrush" Color="#FEF1EB" />
+
+            <!-- Control fills (button, input, combo box, tabs): Qt surface / hover / selected, disabled = hover. -->
+            <SolidColorBrush x:Key="VrfControlFillBrush" Color="#FFFEFA" />
+            <SolidColorBrush x:Key="VrfControlFillHoverBrush" Color="#E8E8E1" />
+            <SolidColorBrush x:Key="VrfControlFillPressedBrush" Color="#EEEEE7" />
+            <SolidColorBrush x:Key="VrfControlFillDisabledBrush" Color="#E8E8E1" />
+            <!-- List / navigation rows -->
+            <SolidColorBrush x:Key="VrfSelectedFillBrush" Color="#EEEEE7" />
+            <SolidColorBrush x:Key="VrfHoverFillBrush" Color="#E8E8E1" />
+            <SolidColorBrush x:Key="VrfPaneRowSelectedBrush" Color="#EEEEE7" />
+            <SolidColorBrush x:Key="VrfPaneRowHoverBrush" Color="#E8E8E1" />
+            <!-- Menus / drop-downs opened from the window (popup opacity) and the always opaque dialog / tooltip surface. -->
+            <SolidColorBrush x:Key="VrfPopupFillBrush" Color="#FFFEFA" />
+            <SolidColorBrush x:Key="VrfDialogFillBrush" Color="#FFFEFA" />
+
+            <!-- Semantic text colours (task_state_badge.py: paused / completed / failed foregrounds) -->
+            <SolidColorBrush x:Key="VrfWarningBrush" Color="#795307" />
+            <SolidColorBrush x:Key="VrfSuccessBrush" Color="#176242" />
+            <SolidColorBrush x:Key="VrfDangerForegroundBrush" Color="#9F2B20" />
+
+            <!-- Task state badges (task_state_badge.py STATE_COLORS): foreground opaque, background follows the control opacity. -->
+            <SolidColorBrush x:Key="VrfStateNeutralFgBrush" Color="#515652" />
+            <SolidColorBrush x:Key="VrfStateNeutralBgBrush" Color="#EEEEE7" />
+            <SolidColorBrush x:Key="VrfStateRunningFgBrush" Color="#255C86" />
+            <SolidColorBrush x:Key="VrfStateRunningBgBrush" Color="#E6F0F7" />
+            <SolidColorBrush x:Key="VrfStatePausedFgBrush" Color="#795307" />
+            <SolidColorBrush x:Key="VrfStatePausedBgBrush" Color="#FFF1CF" />
+            <SolidColorBrush x:Key="VrfStateCompletedFgBrush" Color="#176242" />
+            <SolidColorBrush x:Key="VrfStateCompletedBgBrush" Color="#E7F3EC" />
+            <SolidColorBrush x:Key="VrfStateFailedFgBrush" Color="#9F2B20" />
+            <SolidColorBrush x:Key="VrfStateFailedBgBrush" Color="#FBE9E5" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Dark">
+            <x:String x:Key="VrfPaletteMarker">1</x:String>
+
+            <!-- Core tokens (gui/design_tokens.py _DARK; the dark danger colour equals the default accent, see docs/winui-ui-parity-plan-20261030.md Q6) -->
+            <SolidColorBrush x:Key="VrfAppBackgroundBrush" Color="#1B1C1E" />
+            <SolidColorBrush x:Key="VrfSurfaceBrush" Color="#242628" />
+            <SolidColorBrush x:Key="VrfSidebarBrush" Color="#17191B" />
+            <SolidColorBrush x:Key="VrfTextBrush" Color="#ECECE7" />
+            <SolidColorBrush x:Key="VrfMutedBrush" Color="#A7ADAA" />
+            <SolidColorBrush x:Key="VrfLineBrush" Color="#414547" />
+            <SolidColorBrush x:Key="VrfHoverBrush" Color="#303336" />
+            <SolidColorBrush x:Key="VrfSelectedBrush" Color="#33373A" />
+            <SolidColorBrush x:Key="VrfAccentBrush" Color="#F16B52" />
+            <SolidColorBrush x:Key="VrfDangerBrush" Color="#F16B52" />
+            <SolidColorBrush x:Key="VrfDangerSoftBrush" Color="#392B27" />
+
+            <SolidColorBrush x:Key="VrfAccentHoverBrush" Color="#E6F16B52" />
+            <SolidColorBrush x:Key="VrfAccentPressedBrush" Color="#CCF16B52" />
+            <SolidColorBrush x:Key="VrfOnAccentBrush" Color="#17191B" />
+            <SolidColorBrush x:Key="VrfAccentFillBrush" Color="#F16B52" />
+            <SolidColorBrush x:Key="VrfAccentFillHoverBrush" Color="#E6F16B52" />
+            <SolidColorBrush x:Key="VrfAccentFillPressedBrush" Color="#CCF16B52" />
+            <SolidColorBrush x:Key="VrfAccentSoftBrush" Color="#3D2E2D" />
+
+            <SolidColorBrush x:Key="VrfControlFillBrush" Color="#242628" />
+            <SolidColorBrush x:Key="VrfControlFillHoverBrush" Color="#303336" />
+            <SolidColorBrush x:Key="VrfControlFillPressedBrush" Color="#33373A" />
+            <SolidColorBrush x:Key="VrfControlFillDisabledBrush" Color="#303336" />
+            <SolidColorBrush x:Key="VrfSelectedFillBrush" Color="#33373A" />
+            <SolidColorBrush x:Key="VrfHoverFillBrush" Color="#303336" />
+            <SolidColorBrush x:Key="VrfPaneRowSelectedBrush" Color="#33373A" />
+            <SolidColorBrush x:Key="VrfPaneRowHoverBrush" Color="#303336" />
+            <SolidColorBrush x:Key="VrfPopupFillBrush" Color="#242628" />
+            <SolidColorBrush x:Key="VrfDialogFillBrush" Color="#242628" />
+
+            <SolidColorBrush x:Key="VrfWarningBrush" Color="#F0CC83" />
+            <SolidColorBrush x:Key="VrfSuccessBrush" Color="#87D7B0" />
+            <SolidColorBrush x:Key="VrfDangerForegroundBrush" Color="#FFB4A6" />
+
+            <SolidColorBrush x:Key="VrfStateNeutralFgBrush" Color="#C6CCC8" />
+            <SolidColorBrush x:Key="VrfStateNeutralBgBrush" Color="#33373A" />
+            <SolidColorBrush x:Key="VrfStateRunningFgBrush" Color="#9DCBEC" />
+            <SolidColorBrush x:Key="VrfStateRunningBgBrush" Color="#223747" />
+            <SolidColorBrush x:Key="VrfStatePausedFgBrush" Color="#F0CC83" />
+            <SolidColorBrush x:Key="VrfStatePausedBgBrush" Color="#45391E" />
+            <SolidColorBrush x:Key="VrfStateCompletedFgBrush" Color="#87D7B0" />
+            <SolidColorBrush x:Key="VrfStateCompletedBgBrush" Color="#233B30" />
+            <SolidColorBrush x:Key="VrfStateFailedFgBrush" Color="#FFB4A6" />
+            <SolidColorBrush x:Key="VrfStateFailedBgBrush" Color="#4A2925" />
+        </ResourceDictionary>
+
+        <!--
+            High contrast: only system colours, so the OS theme always wins. Appearance.cs never writes these brushes (the registry reads Light
+            and Dark only) and ControlMap.xaml has no HighContrast dictionary, so native controls use the library's own system colours.
+        -->
+        <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="VrfAppBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="VrfSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="VrfSidebarBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="VrfTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="VrfMutedBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="VrfLineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="VrfHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="VrfSelectedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="VrfAccentBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="VrfDangerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="VrfDangerSoftBrush" Color="{ThemeResource SystemColorWindowColor}" />
+
+            <SolidColorBrush x:Key="VrfAccentHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="VrfAccentPressedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="VrfOnAccentBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="VrfAccentFillBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="VrfAccentFillHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="VrfAccentFillPressedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="VrfAccentSoftBrush" Color="{ThemeResource SystemColorWindowColor}" />
+
+            <SolidColorBrush x:Key="VrfControlFillBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="VrfControlFillHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="VrfControlFillPressedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="VrfControlFillDisabledBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="VrfSelectedFillBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="VrfHoverFillBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="VrfPaneRowSelectedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="VrfPaneRowHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="VrfPopupFillBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="VrfDialogFillBrush" Color="{ThemeResource SystemColorWindowColor}" />
+
+            <SolidColorBrush x:Key="VrfWarningBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="VrfSuccessBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="VrfDangerForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+
+            <SolidColorBrush x:Key="VrfStateNeutralFgBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="VrfStateNeutralBgBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="VrfStateRunningFgBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="VrfStateRunningBgBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="VrfStatePausedFgBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="VrfStatePausedBgBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="VrfStateCompletedFgBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="VrfStateCompletedBgBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="VrfStateFailedFgBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="VrfStateFailedBgBrush" Color="{ThemeResource SystemColorWindowColor}" />
+        </ResourceDictionary>
+
+    </ResourceDictionary.ThemeDictionaries>
+
+</ResourceDictionary>

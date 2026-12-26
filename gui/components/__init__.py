@@ -1,0 +1,1 @@
+"""Reusable standalone GUI components."""

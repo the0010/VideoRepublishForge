@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:videorepublishforge:frontend:envelope:1",
+  "title": "VideoRepublishForge frontend envelope 1.0",
+  "type": "object",
+  "required": ["type", "protocol_major", "protocol_minor", "session_id"],
+  "properties": {
+    "type": {"enum": ["hello", "request", "response", "event"]},
+    "protocol_major": {"type": "integer", "minimum": 1, "maximum": 65535},
+    "protocol_minor": {"type": "integer", "minimum": 0, "maximum": 65535},
+    "session_id": {"$ref": "#/$defs/identity"},
+    "request_id": {"$ref": "#/$defs/identity"},
+    "operation_id": {"$ref": "#/$defs/identity"},
+    "task_id": {"$ref": "#/$defs/identity"},
+    "run_id": {"$ref": "#/$defs/identity"},
+    "document_id": {"$ref": "#/$defs/identity"},
+    "stream_id": {"$ref": "#/$defs/identity"},
+    "revision": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+    "expected_revision": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+    "sequence": {"type": "integer", "minimum": 1, "maximum": 9223372036854775807},
+    "method": {"$ref": "#/$defs/name"},
+    "event": {"$ref": "#/$defs/name"},
+    "payload": {"type": "object"},
+    "ok": {"type": "boolean"},
+    "error": {
+      "type": "object",
+      "required": ["code", "message", "actions"],
+      "properties": {
+        "code": {"$ref": "#/$defs/name"},
+        "message": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "actions": {"type": "array", "maxItems": 16, "items": {"type": "string", "maxLength": 256}}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {"properties": {"type": {"const": "hello"}}},
+      "then": {"required": ["payload"], "propertyNames": {"enum": ["type", "protocol_major", "protocol_minor", "session_id", "payload"]}}
+    },
+    {
+      "if": {"properties": {"type": {"const": "request"}}},
+      "then": {"required": ["request_id", "method", "payload"], "not": {"anyOf": [{"required": ["ok"]}, {"required": ["error"]}, {"required": ["event"]}]}}
+    },
+    {
+      "if": {"properties": {"type": {"const": "response"}}},
+      "then": {
+        "required": ["request_id", "ok"],
+        "not": {"anyOf": [{"required": ["method"]}, {"required": ["event"]}]},
+        "oneOf": [
+          {"properties": {"ok": {"const": true}}, "required": ["payload"], "not": {"required": ["error"]}},
+          {"properties": {"ok": {"const": false}}, "required": ["error"], "not": {"required": ["payload"]}}
+        ]
+      }
+    },
+    {
+      "if": {"properties": {"type": {"const": "event"}}},
+      "then": {"required": ["event", "stream_id", "sequence", "payload"], "not": {"anyOf": [{"required": ["ok"]}, {"required": ["error"]}, {"required": ["method"]}]}}
+    }
+  ],
+  "$defs": {
+    "identity": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:\\-]{0,127}$"},
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9_.]{0,127}$"}
+  }
+}

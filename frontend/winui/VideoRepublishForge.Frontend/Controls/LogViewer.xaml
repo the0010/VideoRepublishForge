@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="VideoRepublishForge.Frontend.Controls.LogViewer"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:infra="using:VideoRepublishForge.Frontend.Infrastructure"
+    HorizontalContentAlignment="Stretch" IsTabStop="False">
+
+    <!--
+        Bottom drawer with the log: a header row (open / close, line count, an optional "extra" element such as a scope choice, "back to the end",
+        copy, clear) and, below it, a monospace list that grows by appending lines. It follows the end while the user is at the end and stops
+        following as soon as the user scrolls up. Opening and closing use AnimatedVisibility (immediate under "reduce motion").
+    -->
+    <Border Style="{StaticResource VrfSurfaceStyle}" Padding="0">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Padding="6,2,6,2" ColumnSpacing="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="ToggleButton" Style="{StaticResource VrfSubtleButtonStyle}" HorizontalAlignment="Left" Click="OnToggleClick"
+                        AutomationProperties.Name="显示或隐藏日志">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon x:Name="ChevronIcon" infra:IconBinding.Name="ChevronRight" FontSize="12" />
+                        <TextBlock x:Name="TitleText" Style="{StaticResource VrfBodyTextStyle}" TextWrapping="NoWrap" />
+                    </StackPanel>
+                </Button>
+                <ContentPresenter x:Name="ExtraHost" Grid.Column="1" VerticalAlignment="Center" Visibility="Collapsed" />
+                <Button x:Name="TailButton" Grid.Column="2" Content="回到末尾" Style="{StaticResource VrfSubtleButtonStyle}" Visibility="Collapsed" Click="OnTailClick" />
+                <Button x:Name="CopyButton" Grid.Column="3" Content="复制" Style="{StaticResource VrfSubtleButtonStyle}" Click="OnCopyClick" />
+                <Button x:Name="ClearButton" Grid.Column="4" Content="清除" Style="{StaticResource VrfSubtleButtonStyle}" Click="OnClearClick" />
+            </Grid>
+
+            <ListView x:Name="List" Grid.Row="1" Visibility="Collapsed" SelectionMode="None" IsItemClickEnabled="False"
+                      MaxHeight="{StaticResource VrfLogDrawerMaxHeight}" Padding="8,0,8,6" AutomationProperties.Name="日志">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                        <Setter Property="MinHeight" Value="0" />
+                        <Setter Property="Padding" Value="4,1,4,1" />
+                        <Setter Property="Margin" Value="0" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <TextBlock Text="{x:Bind}" Style="{StaticResource VrfMonoTextStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
+    </Border>
+</UserControl>

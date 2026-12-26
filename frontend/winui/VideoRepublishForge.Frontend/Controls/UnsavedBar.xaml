@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="VideoRepublishForge.Frontend.Controls.UnsavedBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    HorizontalContentAlignment="Stretch" IsTabStop="False">
+
+    <!--
+        The save bar that sits at the bottom of a settings pane and stays there while the pane scrolls: how many edits are not saved,
+        "撤销" (back to the saved values) and "保存". One bar per pane, so there is one save button and one count, whatever the number of
+        sections. A rejected field is named in ErrorText (the field itself is marked by the form). Save is a normal button on purpose: the
+        page's one accent button is its main action.
+    -->
+    <Border BorderBrush="{ThemeResource VrfLineBrush}" BorderThickness="0,1,0,0" Padding="12,8,12,8">
+        <Grid ColumnSpacing="8" RowSpacing="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock x:Name="SummaryText" Style="{StaticResource VrfBodyTextStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                       AutomationProperties.LiveSetting="Polite" />
+            <Button x:Name="RevertButton" Grid.Column="1" Content="撤销" Click="OnRevertClick" ToolTipService.ToolTip="放弃未保存的更改，回到已保存的值" />
+            <Button x:Name="SaveButton" Grid.Column="2" Content="保存" Click="OnSaveClick" />
+            <TextBlock x:Name="ErrorText" Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource VrfDangerTextStyle}" Visibility="Collapsed" />
+        </Grid>
+    </Border>
+</UserControl>

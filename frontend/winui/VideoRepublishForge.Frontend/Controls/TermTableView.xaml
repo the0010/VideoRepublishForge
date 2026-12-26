@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="VideoRepublishForge.Frontend.Controls.TermTableView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:VideoRepublishForge.Frontend.ViewModels"
+    xmlns:infra="using:VideoRepublishForge.Frontend.Infrastructure"
+    xmlns:controls="using:VideoRepublishForge.Frontend.Controls"
+    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" IsTabStop="False">
+
+    <!--
+        One term table as an editable draft: tools, the table (a virtualized list, no paging), the status line and the commit bar. Clicking
+        any cell selects its row. The draft itself lives in the TermDraftTable (bound as the list's ItemsSource); saving, importing and
+        exporting are done by the page, which listens to the events of this control.
+    -->
+    <Grid RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="HelpText" Style="{StaticResource VrfMutedTextStyle}" TextWrapping="Wrap" />
+
+        <controls:WrapPanel Grid.Row="1" HorizontalSpacing="8" VerticalSpacing="8">
+            <TextBox x:Name="SearchBox" PlaceholderText="搜索原文或译文" MinWidth="220" Width="260" TextChanged="OnSearchChanged"
+                     AutomationProperties.Name="搜索原文或译文" />
+            <Button x:Name="AddButton" Click="OnAddClick" AutomationProperties.Name="添加一行"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon infra:IconBinding.Name="Add" FontSize="14" /><TextBlock Text="添加一行" /></StackPanel></Button>
+            <Button x:Name="DeleteButton" Click="OnDeleteClick" AutomationProperties.Name="删除选中的行"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon infra:IconBinding.Name="Remove" FontSize="14" /><TextBlock Text="删除选中" /></StackPanel></Button>
+            <Button x:Name="SelectAllButton" Content="全选" Click="OnSelectAllClick" />
+            <Button x:Name="UpButton" Content="上移" Click="OnUpClick" ToolTipService.ToolTip="上移一行（Alt+↑）：改变规则执行顺序" />
+            <Button x:Name="DownButton" Content="下移" Click="OnDownClick" ToolTipService.ToolTip="下移一行（Alt+↓）：改变规则执行顺序" />
+        </controls:WrapPanel>
+
+        <TextBlock x:Name="ConflictText" Grid.Row="2" Style="{StaticResource VrfWarningTextStyle}" TextWrapping="Wrap" Visibility="Collapsed" />
+
+        <Border Grid.Row="3" Style="{StaticResource VrfCardStyle}" Padding="0" MinHeight="160">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid x:Name="HeaderRow" Padding="12,6,12,4" ColumnSpacing="8" AutomationProperties.AccessibilityView="Content">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="44" />
+                        <ColumnDefinition Width="32" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="NumberHeader" Text="行" TextAlignment="Right" Style="{StaticResource VrfMutedTextStyle}" VerticalAlignment="Center" />
+                    <CheckBox x:Name="EnableHeader" Grid.Column="1" MinWidth="0" Width="32" IsThreeState="True" IsChecked="True" Click="OnEnableHeaderClick"
+                              AutomationProperties.Name="整列启用开关：全部启用或全部停用" ToolTipService.ToolTip="启用：整列开关" />
+                    <TextBlock Grid.Column="2" Text="原文" Style="{StaticResource VrfMutedTextStyle}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TargetHeader" Grid.Column="3" Text="译文（可留空）" Style="{StaticResource VrfMutedTextStyle}" VerticalAlignment="Center" />
+                </Grid>
+                <ListView x:Name="List" Grid.Row="1" SelectionMode="Extended" ShowsScrollingPlaceholders="False" GotFocus="OnListGotFocus"
+                          ItemContainerStyle="{StaticResource VrfTableRowStyle}" SelectionChanged="OnSelectionChanged"
+                          AutomationProperties.Name="术语表">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TermDraftRow">
+                            <Grid Padding="12,3,12,3" ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="44" />
+                                    <ColumnDefinition Width="32" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Bind NumberText, Mode=OneWay}" TextAlignment="Right" VerticalAlignment="Center" Style="{StaticResource VrfMonoTextStyle}"
+                                           AutomationProperties.AccessibilityView="Raw" />
+                                <CheckBox Grid.Column="1" MinWidth="0" Width="32" IsChecked="{x:Bind Enable, Mode=TwoWay}" IsEnabled="{x:Bind IsEditable, Mode=OneWay}"
+                                          AutomationProperties.Name="{x:Bind NumberText, Mode=OneWay}" />
+                                <StackPanel Grid.Column="2" Spacing="2">
+                                    <TextBox Text="{x:Bind Source, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="500" PlaceholderText="原文"
+                                             IsReadOnly="{x:Bind Locked, Mode=OneWay}" AutomationProperties.Name="{x:Bind NumberText, Mode=OneWay}" />
+                                    <TextBlock Text="{x:Bind Note, Mode=OneWay}" Visibility="{x:Bind HasNote, Mode=OneWay}" TextWrapping="Wrap"
+                                               Style="{StaticResource VrfWarningTextStyle}" FontSize="12" />
+                                </StackPanel>
+                                <TextBox Grid.Column="3" Text="{x:Bind Target, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="500" PlaceholderText="译文（可留空）"
+                                         IsReadOnly="{x:Bind Locked, Mode=OneWay}" AutomationProperties.Name="{x:Bind NumberText, Mode=OneWay}"
+                                         VerticalAlignment="Top" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+        </Border>
+
+        <TextBlock x:Name="StatusText" Grid.Row="4" Style="{StaticResource VrfMutedTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+
+        <controls:WrapPanel Grid.Row="5" HorizontalSpacing="8" VerticalSpacing="8">
+            <Button x:Name="CommitButton" Style="{StaticResource VrfAccentButtonStyle}" Content="确定（保存）" Click="OnCommitClick" />
+            <Button x:Name="DiscardButton" Content="取消（丢弃草稿）" Click="OnDiscardClick" />
+            <Button x:Name="ImportButton" Click="OnImportClick" AutomationProperties.Name="导入 JSON…"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon infra:IconBinding.Name="Import" FontSize="14" /><TextBlock Text="导入 JSON…" /></StackPanel></Button>
+            <Button x:Name="ExportTableButton" Click="OnExportTableClick" AutomationProperties.Name="导出本表…"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon infra:IconBinding.Name="Export" FontSize="14" /><TextBlock Text="导出本表…" /></StackPanel></Button>
+            <Button x:Name="ExportDocumentButton" Click="OnExportDocumentClick" AutomationProperties.Name="导出完整术语文档…"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon infra:IconBinding.Name="Export" FontSize="14" /><TextBlock Text="导出完整术语文档…" /></StackPanel></Button>
+            <Button x:Name="ReplaceFileButton" Content="用文件替换并恢复写入…" Click="OnReplaceFileClick" Visibility="Collapsed" />
+        </controls:WrapPanel>
+    </Grid>
+</UserControl>

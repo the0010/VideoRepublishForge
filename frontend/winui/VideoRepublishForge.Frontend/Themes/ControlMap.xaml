@@ -1,0 +1,718 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Lightweight styling: native control resource keys of Microsoft.WindowsAppSDK 2.5.1 (WinUI 2.3.9 generic.xaml) -> Vrf brushes of
+        Palette.xaml. Merged AFTER XamlControlsResources (App.xaml) so these entries win. Every entry is a StaticResource alias, i.e. the
+        SAME brush instance as the palette brush: Appearance.cs changes the palette brush once (colour or Opacity) and every control that
+        reads one of these keys follows. Light and Dark are identical on purpose (the palette brushes differ per theme); HighContrast is
+        deliberately absent so the system colours of XamlControlsResources win. Key names were checked against generic.xaml, see
+        tests/frontend_bridge/test_frontend_sources.py. Keys that XamlControlsResources defines through its own internal aliases and that
+        are not listed here keep their library colours.
+
+        Opacity rules (docs/ui-design-guide.md, Visual and material): only fill brushes of the surface / control / popup groups are
+        translucent (see Infrastructure/TokenGroups.cs); text, icons, accent marks, selection indicators, focus lines and borders map
+        onto opaque brushes. Dialogs and tooltips map to the opaque VrfDialogFillBrush.
+    -->
+
+    <ResourceDictionary.ThemeDictionaries>
+
+        <ResourceDictionary x:Key="Light">
+            <x:String x:Key="VrfControlMapMarker">1</x:String>
+
+            <!-- Text: native text brushes read the warm palette instead of pure black/white -->
+            <StaticResource x:Key="TextFillColorPrimaryBrush" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="TextFillColorSecondaryBrush" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="TextFillColorTertiaryBrush" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="TextFillColorDisabledBrush" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="AccentTextFillColorPrimaryBrush" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="AccentTextFillColorSecondaryBrush" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="AccentTextFillColorTertiaryBrush" ResourceKey="VrfAccentPressedBrush" />
+            <StaticResource x:Key="AccentTextFillColorDisabledBrush" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="TextOnAccentFillColorPrimaryBrush" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="TextOnAccentFillColorSecondaryBrush" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="TextOnAccentFillColorDisabledBrush" ResourceKey="VrfMutedBrush" />
+
+            <!-- Accent fills used directly by templates -->
+            <StaticResource x:Key="AccentFillColorDefaultBrush" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="AccentFillColorSecondaryBrush" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="AccentFillColorTertiaryBrush" ResourceKey="VrfAccentPressedBrush" />
+            <StaticResource x:Key="AccentFillColorDisabledBrush" ResourceKey="VrfControlFillDisabledBrush" />
+
+            <!-- Button -->
+            <StaticResource x:Key="ButtonBackground" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="VrfControlFillHoverBrush" />
+            <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="VrfControlFillPressedBrush" />
+            <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="VrfControlFillDisabledBrush" />
+            <StaticResource x:Key="ButtonForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ButtonBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="VrfLineBrush" />
+
+            <!-- Accent button: fill follows the control opacity (the border and the text stay opaque) -->
+            <StaticResource x:Key="AccentButtonBackground" ResourceKey="VrfAccentFillBrush" />
+            <StaticResource x:Key="AccentButtonBackgroundPointerOver" ResourceKey="VrfAccentFillHoverBrush" />
+            <StaticResource x:Key="AccentButtonBackgroundPressed" ResourceKey="VrfAccentFillPressedBrush" />
+            <StaticResource x:Key="AccentButtonBackgroundDisabled" ResourceKey="VrfControlFillDisabledBrush" />
+            <StaticResource x:Key="AccentButtonForeground" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="AccentButtonForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="AccentButtonBorderBrush" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="AccentButtonBorderBrushPointerOver" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="AccentButtonBorderBrushPressed" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="AccentButtonBorderBrushDisabled" ResourceKey="VrfLineBrush" />
+
+            <!-- Subtle button, hyperlink, toggle button -->
+            <StaticResource x:Key="SubtleButtonBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="SubtleButtonBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="SubtleButtonForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="HyperlinkButtonForeground" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="HyperlinkButtonForegroundPointerOver" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="HyperlinkButtonForegroundPressed" ResourceKey="VrfAccentPressedBrush" />
+            <StaticResource x:Key="HyperlinkButtonBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="ToggleButtonBackground" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundPointerOver" ResourceKey="VrfControlFillHoverBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundPressed" ResourceKey="VrfControlFillPressedBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundChecked" ResourceKey="VrfAccentFillBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundCheckedPointerOver" ResourceKey="VrfAccentFillHoverBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundCheckedPressed" ResourceKey="VrfAccentFillPressedBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundChecked" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundCheckedPointerOver" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="VrfOnAccentBrush" />
+
+            <!-- TextBox, PasswordBox, NumberBox (they share the TextControl keys) -->
+            <StaticResource x:Key="TextControlBackground" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="VrfControlFillDisabledBrush" />
+            <StaticResource x:Key="TextControlBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="TextControlForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="TextControlPlaceholderForegroundDisabled" ResourceKey="VrfMutedBrush" />
+
+            <!-- ComboBox and its drop-down -->
+            <StaticResource x:Key="ComboBoxBackground" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="VrfControlFillHoverBrush" />
+            <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="VrfControlFillPressedBrush" />
+            <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="VrfControlFillDisabledBrush" />
+            <StaticResource x:Key="ComboBoxBackgroundFocused" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ComboBoxForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxForegroundFocused" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ComboBoxDropDownForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ComboBoxItemForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemPillFillBrush" ResourceKey="VrfAccentBrush" />
+
+            <!-- ListView / GridView rows -->
+            <StaticResource x:Key="ListViewItemBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="ListViewItemBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ListViewItemBackgroundSelected" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ListViewItemBackgroundSelectedPointerOver" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ListViewItemBackgroundSelectedPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ListViewItemForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ListViewItemForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ListViewItemForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ListViewItemForegroundSelected" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ListViewItemForegroundSelectedPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ListViewItemSelectionIndicatorBrush" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ListViewItemSelectionIndicatorPointerOverBrush" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ListViewItemSelectionIndicatorPressedBrush" ResourceKey="VrfAccentBrush" />
+
+            <!-- NavigationView: pane = sidebar colour, rows follow the control opacity, the content area stays transparent (literal brush below) -->
+            <StaticResource x:Key="NavigationViewDefaultPaneBackground" ResourceKey="VrfSidebarBrush" />
+            <StaticResource x:Key="NavigationViewExpandedPaneBackground" ResourceKey="VrfSidebarBrush" />
+            <StaticResource x:Key="NavigationViewTopPaneBackground" ResourceKey="VrfSidebarBrush" />
+            <StaticResource x:Key="NavigationViewContentGridBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="NavigationViewItemBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="NavigationViewItemBackgroundPressed" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="NavigationViewItemBackgroundSelected" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="NavigationViewItemBackgroundSelectedPointerOver" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="NavigationViewItemBackgroundSelectedPressed" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="NavigationViewItemForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="NavigationViewItemForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="NavigationViewItemForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="NavigationViewItemForegroundSelected" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="NavigationViewItemForegroundSelectedPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="NavigationViewItemForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="NavigationViewSelectionIndicatorForeground" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="NavigationViewItemSeparatorForeground" ResourceKey="VrfLineBrush" />
+
+            <!-- Flyouts, menus, command bar overflow (popup opacity), ContentDialog and ToolTip (opaque) -->
+            <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="FlyoutBorderThemeBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="MenuFlyoutItemBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="MenuFlyoutItemBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="MenuFlyoutItemForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="MenuFlyoutItemForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="MenuFlyoutSeparatorBackground" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="CommandBarOverflowPresenterBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="CommandBarOverflowPresenterBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="AppBarButtonBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="AppBarButtonBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="AppBarButtonForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="AppBarButtonForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="AppBarButtonForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="AppBarButtonForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="AppBarSeparatorForeground" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ContentDialogBackground" ResourceKey="VrfDialogFillBrush" />
+            <StaticResource x:Key="ContentDialogForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ContentDialogBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ContentDialogSeparatorBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ToolTipBackground" ResourceKey="VrfDialogFillBrush" />
+            <StaticResource x:Key="ToolTipForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="VrfLineBrush" />
+
+            <!-- Drop-down family, part 2: every popup surface and menu / split / drop-down state that the sections above do not name.
+                 Without these the template reads the library's own light/dark colours (for the suggestion list a real AcrylicBrush)
+                 and ignores the palette, the accent and the popup / control opacity. -->
+            <!-- ComboBox: item states not named above, editable drop-down button, chevron glyph -->
+            <StaticResource x:Key="ComboBoxItemBackgroundSelectedUnfocused" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedUnfocused" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ComboBoxDropDownBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="ComboBoxDropDownBackgroundPointerPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ComboBoxFocusedDropDownBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="ComboBoxFocusedDropDownBackgroundPointerPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ComboBoxEditableDropDownGlyphForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocused" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" ResourceKey="VrfTextBrush" />
+
+            <!-- AutoSuggestBox suggestion list (the library paints a real AcrylicBrush here), NumberBox spin popup, date and time picker flyouts -->
+            <StaticResource x:Key="AutoSuggestBoxSuggestionsListBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="AutoSuggestBoxSuggestionsListBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="NumberBoxPopupBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="NumberBoxPopupBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="NumberBoxPopupIndicatorForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="DatePickerFlyoutPresenterBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="DatePickerFlyoutPresenterBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="DatePickerFlyoutPresenterSpacerFill" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="TimePickerFlyoutPresenterBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="TimePickerFlyoutPresenterBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="TimePickerFlyoutPresenterSpacerFill" ResourceKey="VrfLineBrush" />
+
+            <!-- MenuFlyout items not named above, sub-menu items (chevron rows), check-mark items -->
+            <StaticResource x:Key="MenuFlyoutItemForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="MenuFlyoutItemForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPressed" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemBackgroundSubMenuOpened" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemForegroundSubMenuOpened" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemChevron" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemChevronPointerOver" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemChevronPressed" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemChevronSubMenuOpened" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemChevronDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemKeyboardAcceleratorTextForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemKeyboardAcceleratorTextForegroundPressed" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemKeyboardAcceleratorTextForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForegroundDisabled" ResourceKey="VrfMutedBrush" />
+
+            <!-- CommandBarFlyout: the text-box context menu (cut, copy, paste) and any command flyout -->
+            <StaticResource x:Key="CommandBarFlyoutBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="CommandBarFlyoutBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="CommandBarFlyoutForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonKeyboardTextLabelForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonKeyboardTextLabelForegroundPointerOver" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonKeyboardTextLabelForegroundPressed" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonSubItemChevronForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonSubItemChevronPointerOverForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonSubItemChevronPressedForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonSubItemChevronSubMenuOpenedForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonSubItemChevronDisabledForeground" ResourceKey="VrfMutedBrush" />
+
+            <!-- DropDownButton chevron; SplitButton / ToggleSplitButton follow the Button and accent button rules above -->
+            <StaticResource x:Key="DropDownButtonForegroundSecondary" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="DropDownButtonForegroundSecondaryPointerOver" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="DropDownButtonForegroundSecondaryPressed" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SplitButtonBackground" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundPointerOver" ResourceKey="VrfControlFillHoverBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundPressed" ResourceKey="VrfControlFillPressedBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundDisabled" ResourceKey="VrfControlFillDisabledBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundChecked" ResourceKey="VrfAccentFillBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundCheckedPointerOver" ResourceKey="VrfAccentFillHoverBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundCheckedPressed" ResourceKey="VrfAccentFillPressedBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundCheckedDisabled" ResourceKey="VrfControlFillDisabledBrush" />
+            <StaticResource x:Key="SplitButtonForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="SplitButtonForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="SplitButtonForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="SplitButtonForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SplitButtonForegroundChecked" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="SplitButtonForegroundCheckedPointerOver" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="SplitButtonForegroundCheckedPressed" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="SplitButtonForegroundCheckedDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SplitButtonForegroundSecondary" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SplitButtonForegroundSecondaryPressed" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushPointerOver" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushPressed" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushDisabled" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushChecked" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushCheckedPointerOver" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushCheckedPressed" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushCheckedDisabled" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushDivider" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushCheckedDivider" ResourceKey="VrfOnAccentBrush" />
+
+            <!-- Expander -->
+            <StaticResource x:Key="ExpanderHeaderBackground" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="ExpanderHeaderForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ExpanderHeaderForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ExpanderHeaderForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ExpanderHeaderDisabledForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ExpanderHeaderBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ExpanderHeaderBorderPointerOverBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ExpanderHeaderBorderPressedBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ExpanderContentBackground" ResourceKey="VrfSurfaceBrush" />
+            <StaticResource x:Key="ExpanderContentBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ExpanderChevronForeground" ResourceKey="VrfMutedBrush" />
+
+            <!-- SelectorBar (replaced Pivot in every page; the Pivot keys stay so a Pivot added later does not fall back to library colours) -->
+            <StaticResource x:Key="SelectorBarItemForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SelectorBarItemForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="SelectorBarItemForegroundSelected" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="SelectorBarItemForegroundPressed" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SelectorBarItemForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SelectorBarItemBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="SelectorBarItemBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="SelectorBarItemPillFill" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="PivotHeaderItemSelectedPipeFill" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="PivotHeaderItemForegroundSelected" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="PivotHeaderItemForegroundUnselected" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="PivotHeaderItemForegroundUnselectedPointerOver" ResourceKey="VrfTextBrush" />
+
+            <!-- Accent marks of toggles, check boxes, radio buttons, sliders and progress (opaque) -->
+            <StaticResource x:Key="ToggleSwitchFillOn" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ToggleSwitchFillOnPointerOver" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="ToggleSwitchFillOnPressed" ResourceKey="VrfAccentPressedBrush" />
+            <StaticResource x:Key="ToggleSwitchStrokeOff" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleSwitchKnobFillOn" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillChecked" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="VrfAccentPressedBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundChecked" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUnchecked" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedFill" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="SliderTrackValueFill" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="SliderThumbBackground" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="SliderThumbBackgroundPointerOver" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="ProgressBarForeground" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ProgressRingForegroundThemeBrush" ResourceKey="VrfAccentBrush" />
+
+            <!-- Literal (not an alias): the content area is transparent; MainWindow BackgroundScrim carries the page colour and the material. -->
+            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Dark">
+            <x:String x:Key="VrfControlMapMarker">1</x:String>
+
+            <!-- Text: native text brushes read the warm palette instead of pure black/white -->
+            <StaticResource x:Key="TextFillColorPrimaryBrush" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="TextFillColorSecondaryBrush" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="TextFillColorTertiaryBrush" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="TextFillColorDisabledBrush" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="AccentTextFillColorPrimaryBrush" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="AccentTextFillColorSecondaryBrush" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="AccentTextFillColorTertiaryBrush" ResourceKey="VrfAccentPressedBrush" />
+            <StaticResource x:Key="AccentTextFillColorDisabledBrush" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="TextOnAccentFillColorPrimaryBrush" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="TextOnAccentFillColorSecondaryBrush" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="TextOnAccentFillColorDisabledBrush" ResourceKey="VrfMutedBrush" />
+
+            <!-- Accent fills used directly by templates -->
+            <StaticResource x:Key="AccentFillColorDefaultBrush" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="AccentFillColorSecondaryBrush" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="AccentFillColorTertiaryBrush" ResourceKey="VrfAccentPressedBrush" />
+            <StaticResource x:Key="AccentFillColorDisabledBrush" ResourceKey="VrfControlFillDisabledBrush" />
+
+            <!-- Button -->
+            <StaticResource x:Key="ButtonBackground" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="VrfControlFillHoverBrush" />
+            <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="VrfControlFillPressedBrush" />
+            <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="VrfControlFillDisabledBrush" />
+            <StaticResource x:Key="ButtonForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ButtonBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="VrfLineBrush" />
+
+            <!-- Accent button: fill follows the control opacity (the border and the text stay opaque) -->
+            <StaticResource x:Key="AccentButtonBackground" ResourceKey="VrfAccentFillBrush" />
+            <StaticResource x:Key="AccentButtonBackgroundPointerOver" ResourceKey="VrfAccentFillHoverBrush" />
+            <StaticResource x:Key="AccentButtonBackgroundPressed" ResourceKey="VrfAccentFillPressedBrush" />
+            <StaticResource x:Key="AccentButtonBackgroundDisabled" ResourceKey="VrfControlFillDisabledBrush" />
+            <StaticResource x:Key="AccentButtonForeground" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="AccentButtonForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="AccentButtonBorderBrush" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="AccentButtonBorderBrushPointerOver" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="AccentButtonBorderBrushPressed" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="AccentButtonBorderBrushDisabled" ResourceKey="VrfLineBrush" />
+
+            <!-- Subtle button, hyperlink, toggle button -->
+            <StaticResource x:Key="SubtleButtonBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="SubtleButtonBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="SubtleButtonForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="HyperlinkButtonForeground" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="HyperlinkButtonForegroundPointerOver" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="HyperlinkButtonForegroundPressed" ResourceKey="VrfAccentPressedBrush" />
+            <StaticResource x:Key="HyperlinkButtonBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="ToggleButtonBackground" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundPointerOver" ResourceKey="VrfControlFillHoverBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundPressed" ResourceKey="VrfControlFillPressedBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundChecked" ResourceKey="VrfAccentFillBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundCheckedPointerOver" ResourceKey="VrfAccentFillHoverBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundCheckedPressed" ResourceKey="VrfAccentFillPressedBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundChecked" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundCheckedPointerOver" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="VrfOnAccentBrush" />
+
+            <!-- TextBox, PasswordBox, NumberBox (they share the TextControl keys) -->
+            <StaticResource x:Key="TextControlBackground" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="VrfControlFillDisabledBrush" />
+            <StaticResource x:Key="TextControlBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="TextControlForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="TextControlPlaceholderForegroundDisabled" ResourceKey="VrfMutedBrush" />
+
+            <!-- ComboBox and its drop-down -->
+            <StaticResource x:Key="ComboBoxBackground" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="VrfControlFillHoverBrush" />
+            <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="VrfControlFillPressedBrush" />
+            <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="VrfControlFillDisabledBrush" />
+            <StaticResource x:Key="ComboBoxBackgroundFocused" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ComboBoxForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxForegroundFocused" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ComboBoxDropDownForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ComboBoxItemForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemPillFillBrush" ResourceKey="VrfAccentBrush" />
+
+            <!-- ListView / GridView rows -->
+            <StaticResource x:Key="ListViewItemBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="ListViewItemBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ListViewItemBackgroundSelected" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ListViewItemBackgroundSelectedPointerOver" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ListViewItemBackgroundSelectedPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ListViewItemForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ListViewItemForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ListViewItemForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ListViewItemForegroundSelected" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ListViewItemForegroundSelectedPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ListViewItemSelectionIndicatorBrush" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ListViewItemSelectionIndicatorPointerOverBrush" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ListViewItemSelectionIndicatorPressedBrush" ResourceKey="VrfAccentBrush" />
+
+            <!-- NavigationView: pane = sidebar colour, rows follow the control opacity, the content area stays transparent (literal brush below) -->
+            <StaticResource x:Key="NavigationViewDefaultPaneBackground" ResourceKey="VrfSidebarBrush" />
+            <StaticResource x:Key="NavigationViewExpandedPaneBackground" ResourceKey="VrfSidebarBrush" />
+            <StaticResource x:Key="NavigationViewTopPaneBackground" ResourceKey="VrfSidebarBrush" />
+            <StaticResource x:Key="NavigationViewContentGridBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="NavigationViewItemBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="NavigationViewItemBackgroundPressed" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="NavigationViewItemBackgroundSelected" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="NavigationViewItemBackgroundSelectedPointerOver" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="NavigationViewItemBackgroundSelectedPressed" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="NavigationViewItemForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="NavigationViewItemForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="NavigationViewItemForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="NavigationViewItemForegroundSelected" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="NavigationViewItemForegroundSelectedPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="NavigationViewItemForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="NavigationViewSelectionIndicatorForeground" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="NavigationViewItemSeparatorForeground" ResourceKey="VrfLineBrush" />
+
+            <!-- Flyouts, menus, command bar overflow (popup opacity), ContentDialog and ToolTip (opaque) -->
+            <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="FlyoutBorderThemeBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="MenuFlyoutItemBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="MenuFlyoutItemBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="MenuFlyoutItemForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="MenuFlyoutItemForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="MenuFlyoutSeparatorBackground" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="CommandBarOverflowPresenterBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="CommandBarOverflowPresenterBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="AppBarButtonBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="AppBarButtonBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="AppBarButtonForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="AppBarButtonForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="AppBarButtonForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="AppBarButtonForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="AppBarSeparatorForeground" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ContentDialogBackground" ResourceKey="VrfDialogFillBrush" />
+            <StaticResource x:Key="ContentDialogForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ContentDialogBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ContentDialogSeparatorBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ToolTipBackground" ResourceKey="VrfDialogFillBrush" />
+            <StaticResource x:Key="ToolTipForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="VrfLineBrush" />
+
+            <!-- Drop-down family, part 2: every popup surface and menu / split / drop-down state that the sections above do not name.
+                 Without these the template reads the library's own light/dark colours (for the suggestion list a real AcrylicBrush)
+                 and ignores the palette, the accent and the popup / control opacity. -->
+            <!-- ComboBox: item states not named above, editable drop-down button, chevron glyph -->
+            <StaticResource x:Key="ComboBoxItemBackgroundSelectedUnfocused" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedUnfocused" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ComboBoxDropDownBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="ComboBoxDropDownBackgroundPointerPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ComboBoxFocusedDropDownBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="ComboBoxFocusedDropDownBackgroundPointerPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ComboBoxEditableDropDownGlyphForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocused" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" ResourceKey="VrfTextBrush" />
+
+            <!-- AutoSuggestBox suggestion list (the library paints a real AcrylicBrush here), NumberBox spin popup, date and time picker flyouts -->
+            <StaticResource x:Key="AutoSuggestBoxSuggestionsListBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="AutoSuggestBoxSuggestionsListBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="NumberBoxPopupBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="NumberBoxPopupBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="NumberBoxPopupIndicatorForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="DatePickerFlyoutPresenterBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="DatePickerFlyoutPresenterBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="DatePickerFlyoutPresenterSpacerFill" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="TimePickerFlyoutPresenterBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="TimePickerFlyoutPresenterBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="TimePickerFlyoutPresenterSpacerFill" ResourceKey="VrfLineBrush" />
+
+            <!-- MenuFlyout items not named above, sub-menu items (chevron rows), check-mark items -->
+            <StaticResource x:Key="MenuFlyoutItemForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="MenuFlyoutItemForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPressed" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemBackgroundSubMenuOpened" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemForegroundSubMenuOpened" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemChevron" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemChevronPointerOver" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemChevronPressed" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemChevronSubMenuOpened" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="MenuFlyoutSubItemChevronDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemKeyboardAcceleratorTextForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemKeyboardAcceleratorTextForegroundPressed" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemKeyboardAcceleratorTextForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForegroundDisabled" ResourceKey="VrfMutedBrush" />
+
+            <!-- CommandBarFlyout: the text-box context menu (cut, copy, paste) and any command flyout -->
+            <StaticResource x:Key="CommandBarFlyoutBackground" ResourceKey="VrfPopupFillBrush" />
+            <StaticResource x:Key="CommandBarFlyoutBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="CommandBarFlyoutForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonKeyboardTextLabelForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonKeyboardTextLabelForegroundPointerOver" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonKeyboardTextLabelForegroundPressed" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonSubItemChevronForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonSubItemChevronPointerOverForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonSubItemChevronPressedForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonSubItemChevronSubMenuOpenedForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="CommandBarFlyoutAppBarButtonSubItemChevronDisabledForeground" ResourceKey="VrfMutedBrush" />
+
+            <!-- DropDownButton chevron; SplitButton / ToggleSplitButton follow the Button and accent button rules above -->
+            <StaticResource x:Key="DropDownButtonForegroundSecondary" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="DropDownButtonForegroundSecondaryPointerOver" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="DropDownButtonForegroundSecondaryPressed" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SplitButtonBackground" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundPointerOver" ResourceKey="VrfControlFillHoverBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundPressed" ResourceKey="VrfControlFillPressedBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundDisabled" ResourceKey="VrfControlFillDisabledBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundChecked" ResourceKey="VrfAccentFillBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundCheckedPointerOver" ResourceKey="VrfAccentFillHoverBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundCheckedPressed" ResourceKey="VrfAccentFillPressedBrush" />
+            <StaticResource x:Key="SplitButtonBackgroundCheckedDisabled" ResourceKey="VrfControlFillDisabledBrush" />
+            <StaticResource x:Key="SplitButtonForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="SplitButtonForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="SplitButtonForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="SplitButtonForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SplitButtonForegroundChecked" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="SplitButtonForegroundCheckedPointerOver" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="SplitButtonForegroundCheckedPressed" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="SplitButtonForegroundCheckedDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SplitButtonForegroundSecondary" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SplitButtonForegroundSecondaryPressed" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushPointerOver" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushPressed" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushDisabled" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushChecked" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushCheckedPointerOver" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushCheckedPressed" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushCheckedDisabled" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushDivider" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="SplitButtonBorderBrushCheckedDivider" ResourceKey="VrfOnAccentBrush" />
+
+            <!-- Expander -->
+            <StaticResource x:Key="ExpanderHeaderBackground" ResourceKey="VrfControlFillBrush" />
+            <StaticResource x:Key="ExpanderHeaderForeground" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ExpanderHeaderForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ExpanderHeaderForegroundPressed" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="ExpanderHeaderDisabledForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ExpanderHeaderBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ExpanderHeaderBorderPointerOverBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ExpanderHeaderBorderPressedBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ExpanderContentBackground" ResourceKey="VrfSurfaceBrush" />
+            <StaticResource x:Key="ExpanderContentBorderBrush" ResourceKey="VrfLineBrush" />
+            <StaticResource x:Key="ExpanderChevronForeground" ResourceKey="VrfMutedBrush" />
+
+            <!-- SelectorBar (replaced Pivot in every page; the Pivot keys stay so a Pivot added later does not fall back to library colours) -->
+            <StaticResource x:Key="SelectorBarItemForeground" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SelectorBarItemForegroundPointerOver" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="SelectorBarItemForegroundSelected" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="SelectorBarItemForegroundPressed" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SelectorBarItemForegroundDisabled" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="SelectorBarItemBackgroundPointerOver" ResourceKey="VrfHoverFillBrush" />
+            <StaticResource x:Key="SelectorBarItemBackgroundPressed" ResourceKey="VrfSelectedFillBrush" />
+            <StaticResource x:Key="SelectorBarItemPillFill" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="PivotHeaderItemSelectedPipeFill" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="PivotHeaderItemForegroundSelected" ResourceKey="VrfTextBrush" />
+            <StaticResource x:Key="PivotHeaderItemForegroundUnselected" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="PivotHeaderItemForegroundUnselectedPointerOver" ResourceKey="VrfTextBrush" />
+
+            <!-- Accent marks of toggles, check boxes, radio buttons, sliders and progress (opaque) -->
+            <StaticResource x:Key="ToggleSwitchFillOn" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ToggleSwitchFillOnPointerOver" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="ToggleSwitchFillOnPressed" ResourceKey="VrfAccentPressedBrush" />
+            <StaticResource x:Key="ToggleSwitchStrokeOff" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="ToggleSwitchKnobFillOn" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillChecked" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="VrfAccentPressedBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundChecked" ResourceKey="VrfOnAccentBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUnchecked" ResourceKey="VrfMutedBrush" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedFill" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="SliderTrackValueFill" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="SliderThumbBackground" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="SliderThumbBackgroundPointerOver" ResourceKey="VrfAccentHoverBrush" />
+            <StaticResource x:Key="ProgressBarForeground" ResourceKey="VrfAccentBrush" />
+            <StaticResource x:Key="ProgressRingForegroundThemeBrush" ResourceKey="VrfAccentBrush" />
+
+            <!-- Literal (not an alias): the content area is transparent; MainWindow BackgroundScrim carries the page colour and the material. -->
+            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+        </ResourceDictionary>
+
+        <!-- HighContrast is deliberately absent: the system colours of XamlControlsResources win. -->
+
+    </ResourceDictionary.ThemeDictionaries>
+
+</ResourceDictionary>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="VideoRepublishForge.Frontend.Controls.SettingsNavigation"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False" HorizontalContentAlignment="Stretch">
+
+    <!--
+        The two-level settings navigation (docs/ui-design-guide.md, "two-level navigation"): level-1 categories collapse (14 px semi-bold, a
+        chevron that turns), level-2 routes sit indented under them (13 px, the current one heavier), one accent indicator slides between rows
+        (200 ms), categories open and close with a short height transition and the list scrolls the new row into view. All decisions (keys, what
+        is open, where the indicator and the scroll go) are made by Infrastructure/SettingsNavModel; this control draws them and moves the focus.
+        Only the row that has the keyboard focus ring is a tab stop, so Tab leaves the list for the content and arrows move inside it.
+    -->
+    <UserControl.Resources>
+        <Style x:Key="NavRowStyle" TargetType="Button" BasedOn="{StaticResource VrfSubtleButtonStyle}">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="10,0,8,0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="CornerRadius" Value="{ThemeResource VrfRowRadius}" />
+            <Setter Property="UseSystemFocusVisuals" Value="True" />
+            <Setter Property="IsTabStop" Value="False" />
+        </Style>
+        <!-- the current route: the selection fill (its own state colours stay those of the subtle button) -->
+        <Style x:Key="NavRowSelectedStyle" TargetType="Button" BasedOn="{StaticResource NavRowStyle}">
+            <Setter Property="Background" Value="{ThemeResource VrfPaneRowSelectedBrush}" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer x:Name="View" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled"
+                  SizeChanged="OnViewSizeChanged" PreviewKeyDown="OnPreviewKeyDown">
+        <Grid x:Name="Surface" Padding="0,4,4,4">
+            <StackPanel x:Name="Rows" Spacing="2" />
+            <Canvas IsHitTestVisible="False">
+                <!-- the sliding selection indicator: 3 px of accent colour on the left edge of the current row -->
+                <Border x:Name="Indicator" Width="3" Height="18" CornerRadius="2" Background="{ThemeResource VrfAccentBrush}" Visibility="Collapsed"
+                        AutomationProperties.AccessibilityView="Raw">
+                    <Border.RenderTransform>
+                        <TranslateTransform x:Name="IndicatorShift" />
+                    </Border.RenderTransform>
+                </Border>
+            </Canvas>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

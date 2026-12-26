@@ -1,0 +1,568 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="VideoRepublishForge.Frontend.Pages.OnlinePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:infra="using:VideoRepublishForge.Frontend.Infrastructure"
+    xmlns:controls="using:VideoRepublishForge.Frontend.Controls"
+    xmlns:vm="using:VideoRepublishForge.Frontend.ViewModels"
+    Background="Transparent"
+    KeyDown="OnPageKeyDown">
+
+    <!-- The current Qt workspace: persistent source pane; details and queue share the remaining region. -->
+    <Page.Resources>
+        <DataTemplate x:Key="ResultTemplate" x:DataType="vm:OnlineResultItem">
+            <Grid Padding="2,4,2,4" RowSpacing="3" ColumnSpacing="8" AutomationProperties.Name="{x:Bind AutomationName, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="{x:Bind Title, Mode=OneWay}" Style="{StaticResource VrfSubsectionTitleStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                           VerticalAlignment="Center" />
+                <controls:StatusBadge Grid.Column="1" Kind="{x:Bind BadgeKind, Mode=OneWay}" Text="{x:Bind BadgeText, Mode=OneWay}" />
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{x:Bind Detail, Mode=OneWay}" Style="{StaticResource VrfMutedTextStyle}" MaxLines="2"
+                           TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </DataTemplate>
+
+        <!-- A download row: title, state badge, the one thing to do with it right now, the overflow menu; then quality, speed and time left in plain size; the bar; the detail. -->
+        <DataTemplate x:Key="TaskTemplate" x:DataType="vm:OnlineTaskItem">
+            <Grid Padding="2,4,2,4" RowSpacing="4" ColumnSpacing="6" AutomationProperties.Name="{x:Bind AutomationName, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="{x:Bind Title, Mode=OneWay}" Style="{StaticResource VrfSubsectionTitleStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                           VerticalAlignment="Center" ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}" />
+                <controls:StatusBadge Grid.Column="1" Kind="{x:Bind BadgeKind, Mode=OneWay}" Text="{x:Bind BadgeText, Mode=OneWay}" />
+                <Button Grid.Column="2" Style="{StaticResource VrfSubtleButtonStyle}" Padding="8,3,8,3" Visibility="{x:Bind HasPrimary, Mode=OneWay}"
+                        Click="{x:Bind RunPrimary}" AutomationProperties.Name="{x:Bind PrimaryText, Mode=OneWay}">
+                    <Grid ColumnSpacing="5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="{x:Bind PrimaryGlyph, Mode=OneWay}" FontFamily="{StaticResource VrfIconFont}" FontSize="12" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind PrimaryText, Mode=OneWay}" VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+                <Button Grid.Column="3" Style="{StaticResource VrfSubtleButtonStyle}" Padding="8,3,8,3" Click="{x:Bind OpenMenu}" AutomationProperties.Name="更多操作"
+                        ToolTipService.ToolTip="更多操作">
+                    <FontIcon infra:IconBinding.Name="More" FontSize="14" />
+                </Button>
+                <StackPanel Grid.Row="1" Grid.ColumnSpan="4" Spacing="2">
+                    <TextBlock Text="{x:Bind Quality, Mode=OneWay}" Visibility="{x:Bind ShowQuality, Mode=OneWay}" Style="{StaticResource VrfMutedTextStyle}"
+                               TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                    <TextBlock Text="{x:Bind SpeedLine, Mode=OneWay}" Visibility="{x:Bind ShowSpeedLine, Mode=OneWay}" Style="{StaticResource VrfBodyTextStyle}"
+                               TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                </StackPanel>
+                <ProgressBar Grid.Row="2" Grid.ColumnSpan="4" Minimum="0" Maximum="100" Value="{x:Bind Percent, Mode=OneWay}" IsIndeterminate="{x:Bind Indeterminate, Mode=OneWay}"
+                             ShowPaused="{x:Bind ProgressPaused, Mode=OneWay}" ShowError="{x:Bind ProgressError, Mode=OneWay}"
+                             Visibility="{x:Bind ShowProgress, Mode=OneWay}" AutomationProperties.AccessibilityView="Raw" />
+                <TextBlock Grid.Row="3" Grid.ColumnSpan="4" Text="{x:Bind Detail, Mode=OneWay}" Visibility="{x:Bind ShowDetail, Mode=OneWay}"
+                           Style="{StaticResource VrfMutedTextStyle}" MaxLines="3" TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="PartialTemplate" x:DataType="vm:PartialEntry">
+            <Grid ColumnSpacing="8" Padding="0,4,0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="2">
+                    <TextBlock Text="{x:Bind Title}" Style="{StaticResource VrfSubsectionTitleStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                    <TextBlock Text="{x:Bind Url}" Style="{StaticResource VrfMutedTextStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="填入链接框" Click="{x:Bind Fill}" VerticalAlignment="Center" />
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid x:Name="Root" Margin="{StaticResource VrfPageMargin}" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <controls:PageHeader Title="在线视频" Description="粘贴视频链接解析，确认视频信息后加入下载队列。"
+                             HelpText="访问与下载的全局选项在“设置 → 在线视频下载”中修改。下载记录与 Qt 前端共用，重启后可以继续未完成的下载。">
+            <controls:PageHeader.Selector>
+                <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="6">
+                    <Button x:Name="SourceToggle" Content="链接与结果（0）" Visibility="Collapsed" Style="{StaticResource VrfSubtleButtonStyle}"
+                            Click="OnSourceToggleClick" ToolTipService.ToolTip="显示视频链接与解析结果（Ctrl+L）" />
+                    <SelectorBar x:Name="TabBar">
+                        <SelectorBarItem Text="解析详情" />
+                        <SelectorBarItem Text="下载队列" />
+                    </SelectorBar>
+                </controls:WrapPanel>
+            </controls:PageHeader.Selector>
+        </controls:PageHeader>
+
+        <!-- The source pane belongs to the whole workspace. Only the right-hand detail / queue region changes views. -->
+        <Border Grid.Row="1" Style="{StaticResource VrfSurfaceStyle}" Padding="0">
+            <Grid x:Name="WorkspaceGrid" SizeChanged="OnWorkspaceSizeChanged">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="SourceColumn" Width="300" />
+                    <ColumnDefinition x:Name="SourceDividerColumn" Width="5" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Grid x:Name="RightArea" Grid.Column="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="DetailsColumn" Width="*" />
+                        <ColumnDefinition x:Name="DetailsDividerColumn" Width="0" />
+                        <ColumnDefinition x:Name="QueueColumn" Width="0" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid x:Name="TabParse">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid x:Name="ChosenPane">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="1" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Padding="12,10,12,8" Spacing="4">
+                                <TextBlock x:Name="DetailTitle" Text="未选择解析结果" Style="{StaticResource VrfDocTitleStyle}"
+                                           TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" IsTextSelectionEnabled="True"
+                                           AutomationProperties.HeadingLevel="Level2" />
+                                <TextBlock x:Name="DetailMeta" Style="{StaticResource VrfMutedTextStyle}" />
+                            </StackPanel>
+                            <Rectangle Grid.Row="1" Fill="{ThemeResource VrfLineBrush}" />
+                            <Grid Grid.Row="2" Padding="12">
+                                <controls:EmptyState x:Name="ChosenEmpty" LineKind="Film" Message="解析后在这里确认视频信息"
+                                                     Hint="选中一个解析成功的视频，再打开“加入下载队列…”选择下载参数。" />
+                                <controls:EmptyState x:Name="UnavailableState" Visibility="Collapsed" LineKind="Package"
+                                                     Message="在线视频组件不可用" ActionText="前往组件页" ActionClick="OnOpenComponentsClick" />
+                                <ScrollViewer x:Name="FailureScroll" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+                                    <StackPanel x:Name="FailurePanel" Spacing="10">
+                                        <TextBlock x:Name="FailureTitle" Style="{StaticResource VrfSubsectionTitleStyle}" TextWrapping="Wrap" />
+                                        <controls:StatusBadge Kind="Failed" Text="解析失败" />
+                                        <TextBlock x:Name="FailureText" Style="{StaticResource VrfDangerTextStyle}" IsTextSelectionEnabled="True" />
+                                        <controls:WrapPanel x:Name="RecoveryButtons" HorizontalSpacing="8" VerticalSpacing="8">
+                                            <Button x:Name="RecoverNoCookieButton" Content="不用 Cookie 重试" Click="OnRecoverNoCookieClick" />
+                                            <Button x:Name="RecoverRefreshButton" Content="刷新 Cookie" Click="OnRefreshCookieClick" />
+                                            <Button x:Name="RecoverReparseButton" Content="重新解析" Click="OnRecoverReparseClick" />
+                                        </controls:WrapPanel>
+                                    </StackPanel>
+                                </ScrollViewer>
+                                <ScrollViewer x:Name="DetailsScroll" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
+                                    <Grid x:Name="DetailsSummaryGrid" ColumnSpacing="12" RowSpacing="12" SizeChanged="OnDetailsSizeChanged" VerticalAlignment="Top">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Border x:Name="ThumbnailBorder" Width="168" Height="96" CornerRadius="{StaticResource VrfRowRadius}"
+                                                Background="{ThemeResource VrfControlFillBrush}" BorderBrush="{ThemeResource VrfLineBrush}"
+                                                BorderThickness="1" VerticalAlignment="Top" HorizontalAlignment="Left">
+                                            <Grid>
+                                                <Image x:Name="ThumbnailImage" Stretch="UniformToFill" Visibility="Collapsed" AutomationProperties.Name="视频封面" />
+                                                <TextBlock x:Name="ThumbnailText" Text="暂无封面" Style="{StaticResource VrfMutedTextStyle}" TextAlignment="Center"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8" />
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel x:Name="DetailInfo" Grid.Column="1" Spacing="10">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="音视频流" Style="{StaticResource VrfMutedTextStyle}" />
+                                                <TextBlock x:Name="DetailStreams" Style="{StaticResource VrfBodyTextStyle}" IsTextSelectionEnabled="True" />
+                                            </StackPanel>
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="总大小" Style="{StaticResource VrfMutedTextStyle}" />
+                                                <TextBlock x:Name="DetailSize" Style="{StaticResource VrfBodyTextStyle}" IsTextSelectionEnabled="True" />
+                                            </StackPanel>
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="字幕轨" Style="{StaticResource VrfMutedTextStyle}" />
+                                                <TextBlock x:Name="DetailSubtitles" Style="{StaticResource VrfBodyTextStyle}" IsTextSelectionEnabled="True" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </ScrollViewer>
+                            </Grid>
+                        </Grid>
+                        <controls:WorkspaceStatusBar x:Name="ParseBar" Grid.Row="1">
+                            <controls:WorkspaceStatusBar.PrimaryAction>
+                                <Button x:Name="QueueButton" Content="加入下载队列…" Click="OnQueueClick" AutomationProperties.Name="选择参数并加入下载队列" />
+                            </controls:WorkspaceStatusBar.PrimaryAction>
+                        </controls:WorkspaceStatusBar>
+                    </Grid>
+
+                    <controls:ColumnResizeGrip x:Name="DetailsQueueGrip" Grid.Column="1" Width="5" HorizontalAlignment="Stretch"
+                                               Visibility="Collapsed" ToolTipService.ToolTip="拖动调整详情与下载队列宽度" />
+
+                    <Grid x:Name="TabQueue" Grid.Column="0">
+                        <Grid x:Name="QueueContent" RowSpacing="8" Padding="12,10,12,8" SizeChanged="OnQueueContentSizeChanged">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock x:Name="QueueTitle" Text="下载队列 · 0" Style="{StaticResource VrfSectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+                            <!-- Filter drawer button, search, sort and select-all share one row; when the queue is narrow the search drops to its own line. -->
+                            <Grid x:Name="QueueManageRow" Grid.Row="1" ColumnSpacing="8" RowSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Button x:Name="QueueFilterButton" Content="全部（0）" Style="{StaticResource VrfSubtleButtonStyle}"
+                                        Click="OnQueueFilterClick" ToolTipService.ToolTip="按下载状态筛选任务" />
+                                <TextBox x:Name="SearchBox" Grid.Column="1" PlaceholderText="搜索标题、文件名或来源链接" MinWidth="120" HorizontalAlignment="Stretch"
+                                         TextChanged="OnSearchTextChanged" AutomationProperties.Name="搜索下载任务" ToolTipService.ToolTip="搜索下载任务（Ctrl+F）" />
+                                <ComboBox x:Name="SortBox" Grid.Column="2" MinWidth="125" SelectionChanged="OnTaskViewChanged" AutomationProperties.Name="下载任务排序方式" />
+                                <Button x:Name="SelectVisibleButton" Grid.Column="3" Content="全选显示项" Click="OnSelectVisibleClick" />
+                            </Grid>
+
+                            <!-- Selection actions appear only while there is a selection. -->
+                            <StackPanel x:Name="BatchToolbar" Grid.Row="2" Spacing="6" Visibility="Collapsed">
+                                <TextBlock x:Name="SelectionText" Style="{StaticResource VrfBodyTextStyle}" AutomationProperties.LiveSetting="Polite" />
+                                <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="6">
+                                    <Button x:Name="DeselectButton" Content="取消选择" Click="OnDeselectClick" />
+                                    <Button x:Name="PauseResumeButton" Click="OnPauseResumeClick">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <FontIcon x:Name="PauseResumeIcon" infra:IconBinding.Name="Pause" FontSize="14" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="PauseResumeText" Text="暂停" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="SuspendButton" Content="停止并保留" Click="OnSuspendClick" AutomationProperties.Name="停止并保留已下载部分"
+                                            ToolTipService.ToolTip="停止下载并保留已下载的部分，之后可以继续" />
+                                    <Button x:Name="RetryButton" Click="OnRetryClick" AutomationProperties.Name="继续下载或重试">
+                                        <TextBlock x:Name="RetryText" Text="重试" />
+                                    </Button>
+                                    <DropDownButton x:Name="MoreButton" Content="所选任务操作" AutomationProperties.Name="所选任务的更多操作" />
+                                </controls:WrapPanel>
+                            </StackPanel>
+
+                            <Grid Grid.Row="3">
+                                <ListView x:Name="TaskList" SelectionMode="Extended" ItemTemplate="{StaticResource TaskTemplate}"
+                                          ItemContainerStyle="{StaticResource VrfPaneRowStyle}" AutomationProperties.Name="下载队列"
+                                          SelectionChanged="OnTaskSelectionChanged" ContextRequested="OnTaskContextRequested" KeyDown="OnTaskKeyDown">
+                                    <ListView.ContextFlyout>
+                                        <MenuFlyout x:Name="TaskMenu" Opening="OnTaskMenuOpening">
+                                            <MenuFlyoutItem x:Name="DetailsButton" Text="任务详情…" Click="OnDetailsClick" />
+                                            <MenuFlyoutItem x:Name="ImportSubtitleButton" Text="字幕导入翻译" Click="OnImportSubtitleClick" />
+                                            <MenuFlyoutItem x:Name="QueueMediaButton" Text="加入语音转字幕队列" Click="OnQueueMediaClick" />
+                                            <MenuFlyoutItem x:Name="RevealButton" Text="打开所在位置" Click="OnRevealClick" />
+                                            <MenuFlyoutSeparator />
+                                            <MenuFlyoutItem x:Name="RetryNoCookieButton" Text="不用 Cookie 重试" Click="OnRetryNoCookieClick" />
+                                            <MenuFlyoutItem x:Name="ReparseButton" Text="重新解析并继续" Click="OnReparseClick" />
+                                            <MenuFlyoutSeparator />
+                                            <MenuFlyoutItem x:Name="RemoveButton" Text="移除任务记录（保留文件和缓存）" Click="OnRemoveClick" KeyboardAcceleratorTextOverride="Delete" />
+                                            <MenuFlyoutItem x:Name="RemoveCacheButton" Text="移除任务记录并删除断点缓存…" Foreground="{ThemeResource VrfDangerForegroundBrush}"
+                                                            infra:IconBinding.Name="Delete" Click="OnRemoveWithCacheClick" />
+                                            <MenuFlyoutItem x:Name="CancelButton" Text="取消并丢弃…（不可恢复）" Foreground="{ThemeResource VrfDangerForegroundBrush}"
+                                                            infra:IconBinding.Name="Delete" Click="OnCancelTaskClick" AutomationProperties.Name="取消并丢弃所选下载（不可恢复）" />
+                                        </MenuFlyout>
+                                    </ListView.ContextFlyout>
+                                </ListView>
+                                <controls:EmptyState x:Name="EmptyTasks" LineKind="Download" Message="下载队列是空的" Hint="在左侧解析链接，再选择参数加入下载队列。"
+                                                     ActionText="去解析链接" ActionClick="OnGoParseClick" />
+                            </Grid>
+
+                            <!-- Unfinished downloads of an earlier session: Qt lists them under the task rows. -->
+                            <Expander x:Name="PartialsExpander" Grid.Row="4" Visibility="Collapsed" HorizontalAlignment="Stretch"
+                                      HorizontalContentAlignment="Stretch" Header="上次有未完成的下载">
+                                <StackPanel Spacing="6">
+                                    <TextBlock x:Name="PartialsText" Style="{StaticResource VrfMutedTextStyle}" />
+                                    <ItemsControl x:Name="PartialsList" ItemTemplate="{StaticResource PartialTemplate}" />
+                                    <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="6">
+                                        <Button x:Name="RefreshPartialsButton" Content="刷新" Click="OnRefreshPartialsClick" />
+                                        <Button x:Name="ClearPartialsInlineButton" Content="清理未完成的缓存…" Click="OnClearPartialsClick" />
+                                    </controls:WrapPanel>
+                                </StackPanel>
+                            </Expander>
+                            <StackPanel Grid.Row="5" Spacing="6">
+                                <Rectangle Height="1" Fill="{ThemeResource VrfLineBrush}" />
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="2">
+                                        <TextBlock x:Name="QueueSummary" Style="{StaticResource VrfMutedTextStyle}" AutomationProperties.LiveSetting="Polite" />
+                                        <TextBlock x:Name="TaskPageText" Style="{StaticResource VrfMutedTextStyle}" />
+                                    </StackPanel>
+                                    <controls:WrapPanel Grid.Column="1" HorizontalSpacing="8" VerticalSpacing="6">
+                                        <Button x:Name="PreviousTasksButton" Content="上一页" Click="OnPreviousTasksClick" Visibility="Collapsed" />
+                                        <Button x:Name="NextTasksButton" Content="下一页" Click="OnNextTasksClick" Visibility="Collapsed" />
+                                        <Button x:Name="ClearFinishedButton" Content="清理已完成" Click="OnClearFinishedClick" ToolTipService.ToolTip="只清除已完成的记录，保留下载文件" />
+                                        <DropDownButton x:Name="QueueMenuButton" Content="队列操作" AutomationProperties.Name="整个队列的操作">
+                                            <DropDownButton.Flyout>
+                                                <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                                    <MenuFlyoutItem x:Name="PauseAllButton" Text="暂停全部任务" Click="OnPauseAllClick" />
+                                                    <MenuFlyoutItem x:Name="ResumeAllButton" Text="继续全部可恢复任务" Click="OnResumeAllClick" />
+                                                    <MenuFlyoutSeparator />
+                                                    <MenuFlyoutItem x:Name="ClearPartialsButton" Text="清理未完成下载的缓存…" Foreground="{ThemeResource VrfDangerForegroundBrush}"
+                                                                    infra:IconBinding.Name="Delete" Click="OnClearPartialsClick" />
+                                                </MenuFlyout>
+                                            </DropDownButton.Flyout>
+                                        </DropDownButton>
+                                    </controls:WrapPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Qt's queue state filters are always a drawer. It uses the same filter state as host paging. -->
+                        <Grid x:Name="FilterScrim" Background="Transparent" Visibility="Collapsed" Tapped="OnFilterScrimTapped" />
+                        <Border x:Name="FilterPane" HorizontalAlignment="Left" Width="220" BorderThickness="0,0,1,0"
+                                BorderBrush="{ThemeResource VrfLineBrush}" Visibility="Collapsed">
+                            <Grid x:Name="FilterPaneInner" Padding="8" RowSpacing="8">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <TextBlock Text="下载状态筛选" Style="{StaticResource VrfSubsectionTitleStyle}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Content="关闭" Style="{StaticResource VrfSubtleButtonStyle}" Click="OnCloseFilterClick" />
+                                </Grid>
+                                <ListView x:Name="StateFilterBox" Grid.Row="1" SelectionMode="Single" DisplayMemberPath="Label"
+                                          ItemContainerStyle="{StaticResource VrfPaneRowStyle}" SelectionChanged="OnTaskViewChanged"
+                                          AutomationProperties.Name="按状态筛选下载任务" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <controls:ColumnResizeGrip x:Name="SourceGrip" Grid.Column="1" Width="5" HorizontalAlignment="Stretch"
+                                           ToolTipService.ToolTip="拖动调整链接与解析结果窗格宽度" />
+                <Grid x:Name="SourceScrim" Grid.ColumnSpan="3" Background="Transparent" Visibility="Collapsed" Tapped="OnSourceScrimTapped" />
+                <Border x:Name="SourcePane" Grid.Column="0">
+                    <Grid x:Name="InputPane" Padding="10,10,10,8" RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBox x:Name="UrlBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" MaxHeight="120"
+                                 PlaceholderText="每行一个视频链接；Ctrl+Enter 解析" AutomationProperties.Name="视频链接"
+                                 KeyDown="OnUrlKeyDown" TextChanged="OnUrlTextChanged" />
+                        <controls:WrapPanel Grid.Row="1" HorizontalSpacing="8" VerticalSpacing="6">
+                            <Button x:Name="PasteAddButton" Content="粘贴并添加" Click="OnPasteAddClick" />
+                            <Button x:Name="PasteReplaceButton" Content="粘贴并替换" Click="OnPasteReplaceClick" />
+                        </controls:WrapPanel>
+                        <Button x:Name="ParseButton" Grid.Row="2" HorizontalAlignment="Right" Style="{StaticResource VrfAccentButtonStyle}"
+                                Click="OnParseClick" AutomationProperties.Name="解析视频">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon x:Name="ParseIcon" infra:IconBinding.Name="Search" FontSize="14" VerticalAlignment="Center" />
+                                <TextBlock x:Name="ParseText" Text="解析视频" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock x:Name="ParseProgressText" Grid.Row="3" Style="{StaticResource VrfMutedTextStyle}" Visibility="Collapsed"
+                                   MaxLines="2" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
+                        <Grid Grid.Row="4" ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="ResultsHead" Style="{StaticResource VrfSubsectionTitleStyle}" Text="解析结果" VerticalAlignment="Center"
+                                       AutomationProperties.HeadingLevel="Level3" />
+                            <Button x:Name="RemoveResultButton" Grid.Column="1" Style="{StaticResource VrfSubtleButtonStyle}"
+                                    Click="OnRemoveResultClick" AutomationProperties.Name="移除所选解析结果" ToolTipService.ToolTip="移除所选解析结果（Delete）">
+                                <FontIcon infra:IconBinding.Name="Remove" FontSize="14" />
+                            </Button>
+                        </Grid>
+                        <Grid x:Name="ResultHost" Grid.Row="5" MinHeight="64">
+                            <ListView x:Name="ResultList" SelectionMode="Single" ItemTemplate="{StaticResource ResultTemplate}"
+                                      ItemContainerStyle="{StaticResource VrfPaneRowStyle}" AutomationProperties.Name="解析结果"
+                                      SelectionChanged="OnResultSelectionChanged" KeyDown="OnResultKeyDown" />
+                            <TextBlock x:Name="EmptyResults" Margin="8" Style="{StaticResource VrfMutedTextStyle}"
+                                       Text="还没有解析结果。粘贴链接后点“解析视频”。" IsHitTestVisible="False" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- These are owned once by this page; settings and the download dialog temporarily take their existing content. -->
+        <Grid x:Name="OptionsParking" Visibility="Collapsed">
+            <Grid x:Name="TabOptions">
+                <Border Padding="0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <ScrollViewer x:Name="OptionsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Spacing="18" Padding="0,0,12,0" HorizontalAlignment="Stretch">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="登录与 Cookie" Style="{StaticResource VrfSectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+                                    <Border Style="{StaticResource VrfCardStyle}" Padding="16,12,16,12"><StackPanel Spacing="12">
+                                        <ComboBox x:Name="AuthSourceBox" Header="Cookie 来源:" HorizontalAlignment="Stretch" DisplayMemberPath="Label" SelectionChanged="OnAuthSourceChanged" />
+                                        <Grid x:Name="AuthFileRow" ColumnSpacing="8" Visibility="Collapsed">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="AuthFileBox" Header="Cookie 文件:" TextChanged="OnOptionTextChanged" />
+                                            <Button Grid.Column="1" Content="浏览..." Click="OnPickCookieFileClick" VerticalAlignment="Bottom" />
+                                        </Grid>
+                                        <controls:ToggleCheckBox x:Name="AuthAutoRefreshSwitch" Content="Cookie 失效时在下载前刷新" Checked="OnOptionToggled" Unchecked="OnOptionToggled" />
+                                        <controls:ToggleCheckBox x:Name="AuthRefreshBeforeParseSwitch" Content="每次解析在线视频前先刷新" Checked="OnOptionToggled" Unchecked="OnOptionToggled"
+                                                  ToolTipService.ToolTip="每次解析前从选定来源更新 Cookie，减少登录失效导致的错误；可能增加等待时间，读取浏览器时可能需要管理员确认。每批链接只刷新一次。" />
+                                        <controls:ToggleCheckBox x:Name="CookieCleaningSwitch" Content="仅保留下载所需 Cookie" Checked="OnOptionToggled" Unchecked="OnOptionToggled" />
+                                    </StackPanel></Border>
+                                </StackPanel>
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="下载与网络" Style="{StaticResource VrfSectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+                                    <Border Style="{StaticResource VrfCardStyle}" Padding="16,12,16,12"><StackPanel Spacing="12">
+                                        <TextBox x:Name="ProxyBox" Header="代理:" PlaceholderText="http://127.0.0.1:7890 或 socks5://127.0.0.1:1080" TextChanged="OnOptionTextChanged" />
+                                        <TextBox x:Name="AudioLanguagesBox" Header="首选音轨语言:" PlaceholderText="例如: orig, zh, en" TextChanged="OnOptionTextChanged" />
+                                        <NumberBox x:Name="TimeoutBox" Header="请求超时（秒）:" Minimum="1" Maximum="3600" SpinButtonPlacementMode="Inline" Value="30" HorizontalAlignment="Left" MinWidth="160"
+                                                   ValueChanged="OnOptionNumberChanged" />
+                                        <NumberBox x:Name="RetriesBox" Header="重试次数:" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline" Value="3" HorizontalAlignment="Left" MinWidth="160"
+                                                   ValueChanged="OnOptionNumberChanged" />
+                                        <NumberBox x:Name="ConcurrentBox" Header="同时下载的任务数:" Minimum="1" Maximum="10" SpinButtonPlacementMode="Inline" SmallChange="1" Value="3"
+                                                   HorizontalAlignment="Left" MinWidth="160" ValueChanged="OnOptionNumberChanged" />
+                                    </StackPanel></Border>
+                                </StackPanel>
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="下载结果与自动化" Style="{StaticResource VrfSectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+                                    <Border Style="{StaticResource VrfCardStyle}" Padding="16,12,16,12"><StackPanel Spacing="12">
+                                        <controls:ToggleCheckBox x:Name="AutoSwitchSwitch" Content="下载完成后自动跳转到对应页面" Checked="OnOptionToggled" Unchecked="OnOptionToggled"
+                                                  ToolTipService.ToolTip="下载并转录的任务跳转到“语音转字幕”页；下载在线字幕的任务跳转到“翻译”页。一批下载结束前最多自动跳转一次。" />
+                                        <controls:ToggleCheckBox x:Name="AutoTranslateSwitch" Content="在线字幕导入后自动开始翻译" Checked="OnOptionToggled" Unchecked="OnOptionToggled"
+                                                  ToolTipService.ToolTip="导入后按已保存的翻译设置开始翻译，会产生翻译 API 费用。" />
+                                        <controls:ToggleCheckBox x:Name="NormalizeSubtitlesSwitch" Content="清理在线字幕空行与滚动重复" Checked="OnOptionToggled" Unchecked="OnOptionToggled"
+                                                  ToolTipService.ToolTip="开启后清理字幕空白和滚动字幕携带的旧行，同时保留真实重复；关闭时保留下载字幕原样。正在运行的任务结束后生效。" />
+                                        <controls:ToggleCheckBox x:Name="ThumbnailSwitch" Content="保存 JPG 封面" Checked="OnOptionToggled" Unchecked="OnOptionToggled" />
+                                        <controls:ToggleCheckBox x:Name="EmbedMetadataSwitch" Content="写入标题和作者等元数据" Checked="OnOptionToggled" Unchecked="OnOptionToggled" />
+                                    </StackPanel></Border>
+                                </StackPanel>
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="YouTube 访问令牌" Style="{StaticResource VrfSectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+                                    <Border Style="{StaticResource VrfCardStyle}" Padding="16,12,16,12"><StackPanel Spacing="12">
+                                        <PasswordBox x:Name="PoTokenBox" Header="手动 PO Token:" PlaceholderText="不显示已保存的值；留空表示不修改" PasswordChanged="OnPoTokenChanged" />
+                                        <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="8">
+                                            <Button x:Name="ClearPoTokenButton" Content="清除已保存的 PO Token" Click="OnClearPoTokenClick" />
+                                        </controls:WrapPanel>
+                                        <controls:ToggleCheckBox x:Name="PotEnabledSwitch" Content="自动生成 YouTube 访问令牌" Checked="OnOptionToggled" Unchecked="OnOptionToggled"
+                                                  ToolTipService.ToolTip="使用本地 POT 服务生成 YouTube 下载所需的 PO Token。" />
+                                        <NumberBox x:Name="PotTimeoutBox" Header="服务启动超时（秒）:" Minimum="1" Maximum="60" SpinButtonPlacementMode="Inline" Value="10"
+                                                   HorizontalAlignment="Left" MinWidth="160" ValueChanged="OnOptionNumberChanged" />
+                                    </StackPanel></Border>
+                                </StackPanel>
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="自定义工具路径" Style="{StaticResource VrfSectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+                                    <Border Style="{StaticResource VrfCardStyle}" Padding="16,12,16,12"><StackPanel Spacing="12">
+                                        <TextBlock Text="通常留空；组件在「设置 → 工具与组件」中管理" Style="{StaticResource VrfMutedTextStyle}" TextWrapping="Wrap" />
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="YtDlpPathBox" Header="yt-dlp 路径:" TextChanged="OnOptionTextChanged" />
+                                            <Button Grid.Column="1" Content="浏览..." Click="OnPickYtDlpClick" VerticalAlignment="Bottom" />
+                                        </Grid>
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="FfmpegPathBox" Header="FFmpeg 路径:" TextChanged="OnOptionTextChanged" />
+                                            <Button Grid.Column="1" Content="浏览..." Click="OnPickFfmpegClick" VerticalAlignment="Bottom" />
+                                        </Grid>
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="FfprobePathBox" Header="FFprobe 路径:" TextChanged="OnOptionTextChanged" />
+                                            <Button Grid.Column="1" Content="浏览..." Click="OnPickFfprobeClick" VerticalAlignment="Bottom" />
+                                        </Grid>
+                                    </StackPanel></Border>
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <controls:UnsavedBar x:Name="OptionsBar" Grid.Row="1" Visibility="Collapsed" SaveClick="OnSaveOptionsClick" RevertClick="OnRevertOptionsClick" />
+                        <TextBlock x:Name="OptionsError" Grid.Row="1" Margin="16,6,16,10" Style="{StaticResource VrfDangerTextStyle}" Visibility="Collapsed" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+        <Grid x:Name="ParameterParking" Visibility="Collapsed">
+            <!-- Same rows and order as the Qt OnlineVideoParameterDialog: facts, then a label-left form, then the error line. -->
+            <StackPanel x:Name="DownloadParameters" Spacing="12">
+                <Grid ColumnSpacing="12" RowSpacing="6">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <TextBlock Text="标题:" Style="{StaticResource VrfBodyTextStyle}" />
+                    <TextBlock x:Name="ParameterTitleText" Grid.Column="1" Style="{StaticResource VrfBodyTextStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                    <TextBlock Grid.Row="1" Text="来源:" Style="{StaticResource VrfBodyTextStyle}" />
+                    <TextBlock x:Name="ParameterUploaderText" Grid.Row="1" Grid.Column="1" Style="{StaticResource VrfBodyTextStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                    <TextBlock Grid.Row="2" Text="时长:" Style="{StaticResource VrfBodyTextStyle}" />
+                    <TextBlock x:Name="ParameterDurationText" Grid.Row="2" Grid.Column="1" Style="{StaticResource VrfBodyTextStyle}" />
+                </Grid>
+                <Grid ColumnSpacing="12" RowSpacing="10">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="视频流:" VerticalAlignment="Center" Style="{StaticResource VrfBodyTextStyle}" />
+                    <ComboBox x:Name="VideoBox" Grid.Column="1" HorizontalAlignment="Stretch" DisplayMemberPath="Label" AutomationProperties.Name="视频流"
+                              SelectionChanged="OnFormatSelectionChanged" />
+                    <TextBlock Grid.Row="1" Text="音频流:" VerticalAlignment="Center" Style="{StaticResource VrfBodyTextStyle}" />
+                    <ComboBox x:Name="AudioBox" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" DisplayMemberPath="Label" AutomationProperties.Name="音频流"
+                              SelectionChanged="OnFormatSelectionChanged" />
+                    <TextBlock Grid.Row="2" Text="下载模式:" VerticalAlignment="Center" Style="{StaticResource VrfBodyTextStyle}" />
+                    <CheckBox x:Name="AudioOnlyCheck" Grid.Row="2" Grid.Column="1" Content="仅下载音频" MinWidth="0" Checked="OnAudioOnlyChanged" Unchecked="OnAudioOnlyChanged" />
+                    <TextBlock Grid.Row="3" Text="下载封面:" VerticalAlignment="Center" Style="{StaticResource VrfBodyTextStyle}" />
+                    <CheckBox x:Name="ThumbnailCheck" Grid.Row="3" Grid.Column="1" Content="下载封面 (JPG)" IsChecked="True" MinWidth="0" />
+                    <!-- An online caption track skips transcription (the video is still downloaded), so its action sits with the track choice. -->
+                    <TextBlock Grid.Row="4" Text="在线字幕:" VerticalAlignment="Top" Margin="0,6,0,0" Style="{StaticResource VrfBodyTextStyle}" />
+                    <StackPanel Grid.Row="4" Grid.Column="1" Spacing="6">
+                        <ComboBox x:Name="SubtitleBox" HorizontalAlignment="Stretch" DisplayMemberPath="Label" AutomationProperties.Name="在线字幕"
+                                  SelectionChanged="OnSubtitleSelectionChanged" />
+                        <Button x:Name="SubtitleDownloadButton" Content="下载视频 + 在线字幕（跳过转录）" Click="OnSubtitleDownloadClick" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="5" Text="输出容器:" Style="{StaticResource VrfBodyTextStyle}" />
+                    <TextBlock x:Name="ParameterContainerText" Grid.Row="5" Grid.Column="1" Style="{StaticResource VrfMutedTextStyle}" />
+                    <TextBlock Grid.Row="6" Text="预计大小:" Style="{StaticResource VrfBodyTextStyle}" />
+                    <TextBlock x:Name="ParameterSizeText" Grid.Row="6" Grid.Column="1" Style="{StaticResource VrfMutedTextStyle}" />
+                    <TextBlock Grid.Row="7" Text="输出目录:" VerticalAlignment="Center" Style="{StaticResource VrfBodyTextStyle}" />
+                    <Grid Grid.Row="7" Grid.Column="1" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBox x:Name="OutputBox" AutomationProperties.Name="输出目录" TextChanged="OnParameterTextChanged" />
+                        <Button Grid.Column="1" Content="浏览..." Click="OnPickOutputClick" />
+                    </Grid>
+                    <TextBlock Grid.Row="8" Text="文件名:" VerticalAlignment="Center" Style="{StaticResource VrfBodyTextStyle}" />
+                    <TextBox x:Name="FilenameBox" Grid.Row="8" Grid.Column="1" AutomationProperties.Name="文件名" />
+                </Grid>
+                <TextBlock x:Name="ParameterNoticeText" Style="{StaticResource VrfMutedTextStyle}" TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>

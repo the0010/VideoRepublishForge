@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "generated_at": "2026-08-23T15:25:40Z",
+  "expires_at": "2026-09-22T15:25:40Z",
+  "platform": "windows-x64",
+  "components": [
+    {
+      "id": "deno",
+      "version": "v2.9.5",
+      "artifacts": [
+        {
+          "url": "https://github.com/denoland/deno/releases/download/v2.9.5/deno-x86_64-pc-windows-msvc.zip",
+          "filename": "deno-x86_64-pc-windows-msvc.zip",
+          "sha256": "171efab55ac6b9881fd53ee4c20f8bf3bb1340ffc618483746909014db12216a",
+          "size": 42691248,
+          "source_type": "zip"
+        }
+      ],
+      "license": {
+        "name": "MIT License",
+        "url": "https://github.com/denoland/deno/blob/main/LICENSE.md"
+      }
+    },
+    {
+      "id": "pot-provider",
+      "version": "v0.8.1",
+      "artifacts": [
+        {
+          "url": "https://github.com/jim60105/bgutil-ytdlp-pot-provider-rs/releases/download/v0.8.1/bgutil-pot-windows-x86_64.exe",
+          "filename": "bgutil-pot-windows-x86_64.exe",
+          "sha256": "25d6b05c79176aa792454c3d1727922ca47e56cf11cb1e866615d751819b14a0",
+          "size": 45795328,
+          "source_type": "direct"
+        },
+        {
+          "url": "https://github.com/jim60105/bgutil-ytdlp-pot-provider-rs/releases/download/v0.8.1/bgutil-ytdlp-pot-provider-rs.zip",
+          "filename": "bgutil-ytdlp-pot-provider-rs.zip",
+          "sha256": "99fd83b98fa93b193d6a3b69dc74410d76e7a2b889868c54d16121cac9060344",
+          "size": 6253,
+          "source_type": "zip"
+        }
+      ],
+      "license": {
+        "name": "GNU General Public License v3.0",
+        "url": "https://github.com/jim60105/bgutil-ytdlp-pot-provider-rs/blob/master/LICENSE"
+      }
+    },
+    {
+      "id": "whisper-cpu",
+      "version": "b4938",
+      "artifacts": [
+        {
+          "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b4938/whisper-bin-x64.zip",
+          "filename": "whisper-bin-x64.zip",
+          "sha256": "c2a4b60edb11f7e11a9191ffb50929535527d4d91c9903dbe3e554583bbbc63d",
+          "size": 8361840,
+          "source_type": "zip"
+        }
+      ],
+      "license": {
+        "name": "MIT License",
+        "url": "https://github.com/ggml-org/whisper.cpp/blob/master/LICENSE"
+      }
+    },
+    {
+      "id": "whisper-cuda",
+      "version": "b4938",
+      "artifacts": [
+        {
+          "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b4938/whisper-cublas-12.4.0-bin-x64.zip",
+          "filename": "whisper-cublas-12.4.0-bin-x64.zip",
+          "sha256": "c1b17166e1e31a91cc8e9c1f910d3785e3ce757bb2958bf9dce13fdb4880005f",
+          "size": 671045732,
+          "source_type": "zip"
+        }
+      ],
+      "license": {
+        "name": "MIT License",
+        "url": "https://github.com/ggml-org/whisper.cpp/blob/master/LICENSE"
+      }
+    },
+    {
+      "id": "yt-dlp",
+      "version": "2026.08.19",
+      "artifacts": [
+        {
+          "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.08.19/yt-dlp.exe",
+          "filename": "yt-dlp.exe",
+          "sha256": "66674953fe251b89f4d08c5f0e35e0728679bd67ab3d7d05c0562af101dd3e7a",
+          "size": 17840399,
+          "source_type": "direct"
+        }
+      ],
+      "license": {
+        "name": "The Unlicense",
+        "url": "https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE"
+      }
+    }
+  ]
+}

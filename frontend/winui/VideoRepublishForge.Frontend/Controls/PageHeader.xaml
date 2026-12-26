@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="VideoRepublishForge.Frontend.Controls.PageHeader"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:infra="using:VideoRepublishForge.Frontend.Infrastructure"
+    HorizontalContentAlignment="Stretch">
+
+    <!--
+        The header every page starts with: title (22), ONE line of description (full text and any longer help in the tool tip / help
+        button), optional actions on the right (they drop below the title when narrow) and an optional SelectorBar row for the page's
+        sub-navigation. The title block is the light always-present surface VrfPageHeaderStyle, so it stays readable on a background image.
+    -->
+    <Grid x:Name="Root" ColumnSpacing="12" RowSpacing="0" SizeChanged="OnRootSizeChanged">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border x:Name="TitleBlock" Style="{StaticResource VrfPageHeaderStyle}" HorizontalAlignment="Left">
+            <Grid ColumnSpacing="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="2">
+                    <TextBlock x:Name="TitleText" Style="{StaticResource VrfPageTitleStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                               AutomationProperties.HeadingLevel="Level1" />
+                    <TextBlock x:Name="DescriptionText" Style="{StaticResource VrfMutedTextStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                               MaxLines="1" Visibility="Collapsed" />
+                </StackPanel>
+                <Button x:Name="HelpButton" Grid.Column="1" Style="{StaticResource VrfSubtleButtonStyle}" Visibility="Collapsed"
+                        VerticalAlignment="Top" Padding="6" MinWidth="0" MinHeight="0" AutomationProperties.Name="更多说明">
+                    <FontIcon infra:IconBinding.Name="Help" FontSize="14" />
+                    <Button.Flyout>
+                        <Flyout>
+                            <TextBlock x:Name="HelpFlyoutText" Style="{StaticResource VrfBodyTextStyle}" MaxWidth="420" TextWrapping="Wrap"
+                                       IsTextSelectionEnabled="True" />
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </Grid>
+        </Border>
+
+        <ContentPresenter x:Name="ActionsHost" Grid.Column="2" VerticalAlignment="Bottom" />
+        <ContentPresenter x:Name="SelectorHost" Grid.Column="1" VerticalAlignment="Center" />
+    </Grid>
+</UserControl>

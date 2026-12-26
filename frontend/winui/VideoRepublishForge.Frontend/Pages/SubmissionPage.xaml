@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="VideoRepublishForge.Frontend.Pages.SubmissionPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:infra="using:VideoRepublishForge.Frontend.Infrastructure"
+    xmlns:controls="using:VideoRepublishForge.Frontend.Controls"
+    xmlns:vm="using:VideoRepublishForge.Frontend.ViewModels"
+    Background="Transparent">
+
+    <!--
+        Frame.Navigate requires XAML-generated activation metadata for this Page. The page itself is assembled in the code-behind from
+        host snapshots (video submission); the row templates of its three lists live here, because a list row needs a DataTemplate.
+        The rows never name a page handler: their buttons call the item's own methods, which call back into the page.
+    -->
+    <Page.Resources>
+        <!-- An entry in the left pane: title, the file name when the title is something else, and one status line (waiting for suggestions / n issues / suggestions ready). -->
+        <DataTemplate x:Key="EntryTemplate" x:DataType="vm:SubmissionEntryItem">
+            <StackPanel Padding="2,4,2,4" Spacing="2" AutomationProperties.Name="{x:Bind AutomationName, Mode=OneWay}">
+                <TextBlock Text="{x:Bind Title, Mode=OneWay}" Style="{StaticResource VrfSubsectionTitleStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                           ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}" />
+                <TextBlock Text="{x:Bind Subline, Mode=OneWay}" Visibility="{x:Bind ShowSubline, Mode=OneWay}" Style="{StaticResource VrfMutedTextStyle}"
+                           TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                <Grid Visibility="{x:Bind ShowStatus, Mode=OneWay}" ColumnSpacing="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ProgressRing Width="12" Height="12" IsActive="{x:Bind IsBusy, Mode=OneWay}" Visibility="{x:Bind IsBusy, Mode=OneWay}" VerticalAlignment="Center"
+                                  AutomationProperties.AccessibilityView="Raw" />
+                    <FontIcon Grid.Column="0" infra:IconBinding.Name="StatusNeedsCheck" FontSize="12" Visibility="{x:Bind IsWarning, Mode=OneWay}" Foreground="{ThemeResource VrfWarningBrush}"
+                              VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{x:Bind StatusText, Mode=OneWay}" Visibility="{x:Bind IsWarning, Mode=OneWay}" Style="{StaticResource VrfWarningTextStyle}"
+                               FontSize="12" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                    <TextBlock Grid.Column="1" Text="{x:Bind StatusText, Mode=OneWay}" Visibility="{x:Bind IsPlainStatus, Mode=OneWay}" Style="{StaticResource VrfMutedTextStyle}"
+                               FontSize="12" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                </Grid>
+            </StackPanel>
+        </DataTemplate>
+
+        <!--
+            An upload task: title; what it is (copyright, category, file); the badge with the one thing to do now and the overflow menu; the bar and
+            its line (stage, share, bytes, speed, time left) while it runs; and, apart from each other, the reason of a failure (danger colour) and
+            the "outcome unknown, check the creator center" explanation (warning colour).
+        -->
+        <DataTemplate x:Key="TaskTemplate" x:DataType="vm:SubmissionTaskItem">
+            <StackPanel Padding="2,6,2,6" Spacing="4" AutomationProperties.Name="{x:Bind AutomationName, Mode=OneWay}">
+                <TextBlock Text="{x:Bind Title, Mode=OneWay}" Style="{StaticResource VrfSubsectionTitleStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                           ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}" />
+                <TextBlock Text="{x:Bind Subline, Mode=OneWay}" Visibility="{x:Bind ShowSubline, Mode=OneWay}" Style="{StaticResource VrfMutedTextStyle}"
+                           TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                <Grid ColumnSpacing="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:StatusBadge Kind="{x:Bind BadgeKind, Mode=OneWay}" Text="{x:Bind BadgeText, Mode=OneWay}" />
+                    <Button Grid.Column="2" Style="{StaticResource VrfSubtleButtonStyle}" Padding="8,3,8,3" Visibility="{x:Bind HasPrimary, Mode=OneWay}"
+                            Click="{x:Bind RunPrimary}" AutomationProperties.Name="{x:Bind PrimaryText, Mode=OneWay}">
+                        <Grid ColumnSpacing="5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="{x:Bind PrimaryGlyph, Mode=OneWay}" FontFamily="{StaticResource VrfIconFont}" FontSize="12" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind PrimaryText, Mode=OneWay}" VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+                    <Button Grid.Column="3" Style="{StaticResource VrfSubtleButtonStyle}" Padding="8,3,8,3" Visibility="{x:Bind HasMenu, Mode=OneWay}"
+                            Click="{x:Bind OpenMenu}" AutomationProperties.Name="更多操作" ToolTipService.ToolTip="更多操作">
+                        <FontIcon infra:IconBinding.Name="More" FontSize="14" />
+                    </Button>
+                </Grid>
+                <controls:StatusBadge Kind="{x:Bind SubtitleStatus.Kind, Mode=OneWay}" Text="{x:Bind SubtitleStatus.Text, Mode=OneWay}"
+                                      Visibility="{x:Bind ShowSubtitleStatus, Mode=OneWay}" />
+                <ProgressBar Minimum="0" Maximum="100" Value="{x:Bind Percent, Mode=OneWay}" IsIndeterminate="{x:Bind Indeterminate, Mode=OneWay}"
+                             Visibility="{x:Bind ShowProgress, Mode=OneWay}" AutomationProperties.AccessibilityView="Raw" />
+                <TextBlock Text="{x:Bind ProgressLine, Mode=OneWay}" Visibility="{x:Bind ShowProgressLine, Mode=OneWay}" Style="{StaticResource VrfBodyTextStyle}"
+                           MaxLines="3" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{x:Bind CheckText, Mode=OneWay}" Visibility="{x:Bind ShowCheck, Mode=OneWay}" Style="{StaticResource VrfWarningTextStyle}"
+                           MaxLines="4" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{x:Bind FailureText, Mode=OneWay}" Visibility="{x:Bind ShowFailure, Mode=OneWay}" Style="{StaticResource VrfDangerTextStyle}"
+                           MaxLines="4" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="DraftTemplate" x:DataType="vm:SubmissionDraftItem">
+            <StackPanel Padding="2,4,2,4" Spacing="2" AutomationProperties.Name="{x:Bind AutomationName, Mode=OneWay}">
+                <TextBlock Text="{x:Bind Title, Mode=OneWay}" Style="{StaticResource VrfSubsectionTitleStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                <TextBlock Text="{x:Bind Subline, Mode=OneWay}" Style="{StaticResource VrfMutedTextStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+            </StackPanel>
+        </DataTemplate>
+    </Page.Resources>
+</Page>

@@ -1,0 +1,51 @@
+Bundled Hunspell dictionary: en_US
+==================================
+
+Files
+-----
+  en_US.aff
+  en_US.dic
+
+These files are third-party data redistributed unmodified in the source archive.
+Their adjacent notice is resources/hunspell/README_en_US.txt.
+
+Origin and attribution
+----------------------
+The dictionary comes from the English Dictionaries Project maintained by
+Marco A.G. Pinto (the Apache OpenOffice / Mozilla English dictionary set):
+
+  Homepage: https://proofingtoolgui.org
+  GitHub:   https://github.com/marcoagpinto/aoo-mozilla-en-dict
+  README:   https://github.com/marcoagpinto/aoo-mozilla-en-dict/blob/master/README.md
+  LICENSE:  https://github.com/marcoagpinto/aoo-mozilla-en-dict/blob/master/LICENSE
+
+The bundled headers identify version 4.0.8 (2026-07-01), American (alt), and
+name Kevin Atkinson, David Bartlett, Andrew Brown, Dwayne Bailey, and
+Marco A.G. Pinto as contributors.
+
+License declarations in the bundled files
+------------------------------------------
+The en_US.aff header declares:
+
+  Licensed under the latest LGPL
+
+The upstream English Dictionaries Project README currently states that its
+maintained dictionaries are licensed under the GNU Lesser General Public
+License version 3 or any later version. Its LICENSE file and README are the
+upstream sources for the complete terms and current scope.
+
+The en_US.aff file also contains the PHONEtic English rule set notice. That
+section identifies Copyright (C) 2000 Björn Jacke, describes the rule set as
+based on Lawrence Phillips' metaPHONE algorithm with modifications by Michael
+Kuhn, Björn Jacke, and Kevin Atkinson, and declares the GNU Lesser General
+Public License version 2.1 for that rule set. Preserve this declaration and
+attribution with the affix file. The license text is available at
+https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html.
+
+Full license texts are included in this directory as LGPL-3.0.txt and
+LGPL-2.1.txt. LGPL version 3 incorporates the terms of GPL version 3, whose
+text is the LICENSE file in the project root.
+
+The declarations above are recorded separately as they appear in the bundled
+files and upstream project. See the original files and upstream project for
+the applicable terms.

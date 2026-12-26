@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="VideoRepublishForge.Frontend.Pages.SpeechPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:infra="using:VideoRepublishForge.Frontend.Infrastructure"
+    xmlns:controls="using:VideoRepublishForge.Frontend.Controls"
+    xmlns:vm="using:VideoRepublishForge.Frontend.ViewModels"
+    Background="Transparent"
+    AllowDrop="True"
+    DragEnter="OnDragEnter"
+    DragOver="OnDragOver"
+    DragLeave="OnDragLeave"
+    Drop="OnDrop"
+    SizeChanged="OnPageSizeChanged">
+
+    <!-- Business tabs follow the current Qt workspace. Settings retain the same controls and are reparented into the settings page. -->
+
+    <Page.Resources>
+        <!-- A queue row: name and state badge, one sub-line, a thin bar while it runs, and a failure with its next step. -->
+        <DataTemplate x:Key="QueueTemplate" x:DataType="vm:SpeechQueueItem">
+            <Grid Padding="2,4,2,4" RowSpacing="4" ColumnSpacing="8" AutomationProperties.Name="{x:Bind AutomationName, Mode=OneWay}"
+                  ToolTipService.ToolTip="{x:Bind FullText, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource VrfSubsectionTitleStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                           VerticalAlignment="Center" />
+                <controls:StatusBadge Grid.Column="1" Kind="{x:Bind BadgeKind, Mode=OneWay}" Text="{x:Bind BadgeText, Mode=OneWay}" />
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{x:Bind Subline, Mode=OneWay}" Visibility="{x:Bind ShowSubline, Mode=OneWay}"
+                           Style="{StaticResource VrfMutedTextStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                <ProgressBar Grid.Row="2" Grid.ColumnSpan="2" Minimum="0" Maximum="100" Value="{x:Bind Progress, Mode=OneWay}"
+                             IsIndeterminate="{x:Bind Indeterminate, Mode=OneWay}" Visibility="{x:Bind ShowProgress, Mode=OneWay}"
+                             AutomationProperties.AccessibilityView="Raw" />
+                <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Spacing="4" Visibility="{x:Bind ShowFailure, Mode=OneWay}">
+                    <TextBlock Text="{x:Bind FailureReason, Mode=OneWay}" Style="{StaticResource VrfDangerTextStyle}" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                    <Button Content="前往组件页" Click="{x:Bind OpenComponents}" Visibility="{x:Bind ShowComponents, Mode=OneWay}"
+                            Padding="8,3,8,3" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <!-- One preflight check: severity word + glyph + colour, what was checked, why, and for a missing component the way to install it. -->
+        <DataTemplate x:Key="PreflightTemplate" x:DataType="vm:PreflightRowItem">
+            <Grid ColumnSpacing="10" Padding="0,6,0,6" AutomationProperties.Name="{x:Bind AutomationName}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <controls:StatusBadge Kind="{x:Bind BadgeKind}" Text="{x:Bind Label}" VerticalAlignment="Top" />
+                <StackPanel Grid.Column="1" Spacing="3">
+                    <TextBlock Text="{x:Bind Title}" Style="{StaticResource VrfSubsectionTitleStyle}" />
+                    <TextBlock Text="{x:Bind Message}" Style="{StaticResource VrfMutedTextStyle}" IsTextSelectionEnabled="True" />
+                    <Button Content="前往组件页" Click="{x:Bind OpenComponents}" Visibility="{x:Bind ShowComponents}" Padding="8,3,8,3" Margin="0,2,0,0" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid x:Name="Root" Margin="{StaticResource VrfPageMargin}" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Title and sub-navigation share one row (shared page margin 24,16,24,16 and 12 px section spacing, as in Qt). The watch notice only takes room while it is open. -->
+        <StackPanel Spacing="12">
+            <controls:PageHeader Title="语音转字幕" Description="添加音视频转录，或用已有文本生成字幕。"
+                                 HelpText="识别引擎、Whisper、Qwen 和自动导入选项位于“设置 → 语音转字幕”。字幕默认保存到媒体所在目录；文本任务的运行日志见“视频转录”。">
+                <controls:PageHeader.Selector>
+                    <SelectorBar x:Name="TabBar">
+                        <SelectorBarItem Text="视频转录" />
+                        <SelectorBarItem Text="文本生成字幕" />
+                    </SelectorBar>
+                </controls:PageHeader.Selector>
+                <controls:PageHeader.Actions>
+                    <Grid>
+                        <Button x:Name="AddButton" Click="OnAddClick" AutomationProperties.Name="添加音频或视频文件">
+                            <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon infra:IconBinding.Name="OpenFolder" FontSize="14" /><TextBlock Text="添加文件" /></StackPanel>
+                        </Button>
+                        <Button x:Name="AddPairButton" Click="OnAddPairClick" Visibility="Collapsed" AutomationProperties.Name="添加 TXT 或 SRT 并配对音视频">
+                            <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon infra:IconBinding.Name="Add" FontSize="14" /><TextBlock Text="添加 TXT / SRT" /></StackPanel>
+                        </Button>
+                    </Grid>
+                </controls:PageHeader.Actions>
+            </controls:PageHeader>
+
+            <InfoBar x:Name="MonitorBar" Severity="Informational" IsOpen="False" IsClosable="False" Title="正在监听文件夹">
+                <InfoBar.ActionButton><Button x:Name="MonitorStopButton" Content="停止监听" Click="OnMonitorToggleClick" /></InfoBar.ActionButton>
+            </InfoBar>
+        </StackPanel>
+
+        <Border x:Name="WorkspaceSurface" Grid.Row="1" Style="{StaticResource VrfSurfaceStyle}" Padding="0">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Grid x:Name="WorkspaceBody">
+                    <Grid x:Name="TabQueue">
+                        <SplitView x:Name="QueueSplit" PanePlacement="Left" DisplayMode="Inline" OpenPaneLength="260" IsPaneOpen="True" PaneClosed="OnQueuePaneClosed">
+                            <SplitView.Pane>
+                                <Border x:Name="QueuePaneBorder" BorderBrush="{ThemeResource VrfLineBrush}" BorderThickness="0,0,1,0">
+                                    <Grid Padding="8" RowSpacing="6">
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                        <StackPanel Padding="4,2,4,4" Spacing="3">
+                                            <TextBlock x:Name="QueueHead" Text="文件" Style="{StaticResource VrfSubsectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+                                            <TextBlock x:Name="SelectionText" Style="{StaticResource VrfMutedTextStyle}" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+                                        </StackPanel>
+                                        <ListView x:Name="QueueList" Grid.Row="1" SelectionMode="Extended" ItemTemplate="{StaticResource QueueTemplate}"
+                                                  ItemContainerStyle="{StaticResource VrfPaneRowStyle}" AutomationProperties.Name="转录文件列表"
+                                                  SelectionChanged="OnSelectionChanged" IsItemClickEnabled="True" ItemClick="OnQueueItemClick"
+                                                  ContextRequested="OnQueueContextRequested" KeyDown="OnQueueKeyDown">
+                                            <ListView.ContextFlyout>
+                                                <MenuFlyout x:Name="QueueMenu" Opening="OnQueueMenuOpening">
+                                                    <MenuFlyoutItem x:Name="MenuCopyPath" Text="复制完整路径" Click="OnCopyPathClick" />
+                                                    <MenuFlyoutItem x:Name="MenuReveal" Text="打开所在文件夹" Click="OnRevealClick" />
+                                                    <MenuFlyoutItem x:Name="MenuImport" Text="导入翻译" Click="OnImportClick" />
+                                                    <MenuFlyoutItem x:Name="MenuImportStart" Text="导入并开始翻译（会产生 API 费用）" Click="OnImportAndTranslateClick" />
+                                                    <MenuFlyoutItem x:Name="MenuRetryTiming" Text="重试字幕时间（复用 Qwen 识别结果）" Click="OnRetryTimingClick" />
+                                                    <MenuFlyoutSeparator />
+                                                    <MenuFlyoutItem x:Name="MenuRemove" Text="仅从列表移除" Click="OnRemoveClick" KeyboardAcceleratorTextOverride="Delete" />
+                                                </MenuFlyout>
+                                            </ListView.ContextFlyout>
+                                        </ListView>
+                                        <controls:WrapPanel x:Name="QueueBatchBar" Grid.Row="2" HorizontalSpacing="8" VerticalSpacing="6" Visibility="Collapsed">
+                                            <Button x:Name="RemoveButton" Content="移除选中" Click="OnRemoveClick" ToolTipService.ToolTip="只移除列表记录，保留源文件和字幕" />
+                                            <Button x:Name="ClearButton" Content="清除已结束" Click="OnClearFinishedClick" ToolTipService.ToolTip="只清除已结束的记录，保留源文件和字幕" />
+                                        </controls:WrapPanel>
+                                    </Grid>
+                                </Border>
+                            </SplitView.Pane>
+                            <Grid Padding="12,10,12,12" RowSpacing="8">
+                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                                <StackPanel Spacing="5">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <Button x:Name="QueuePaneToggle" Content="文件（0）" Click="OnQueuePaneToggleClick" Style="{StaticResource VrfSubtleButtonStyle}" Visibility="Collapsed" />
+                                        <TextBlock x:Name="DetailTitle" Grid.Column="1" Text="全部文件" Style="{StaticResource VrfDocTitleStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
+                                        <Button x:Name="RevealButton" Grid.Column="2" Click="OnRevealClick" Style="{StaticResource VrfSubtleButtonStyle}" AutomationProperties.Name="打开所在文件夹" ToolTipService.ToolTip="打开所在文件夹">
+                                            <FontIcon infra:IconBinding.Name="OpenFolder" FontSize="16" />
+                                        </Button>
+                                    </Grid>
+                                    <controls:StatusBadge x:Name="DetailBadge" Visibility="Collapsed" />
+                                    <TextBlock x:Name="DetailText" Style="{StaticResource VrfMutedTextStyle}" TextTrimming="CharacterEllipsis" MaxLines="2" IsTextSelectionEnabled="True" />
+                                    <controls:WrapPanel x:Name="DetailActions" HorizontalSpacing="8" VerticalSpacing="6" Visibility="Collapsed">
+                                        <SplitButton x:Name="ImportButton" Click="OnImportSplitClick" AutomationProperties.Name="导入翻译工作台" Content="导入翻译">
+                                            <SplitButton.Flyout><MenuFlyout><MenuFlyoutItem Text="仅导入所选字幕" Click="OnImportClick" /><MenuFlyoutItem Text="导入并开始翻译（会产生 API 费用）" Click="OnImportAndTranslateClick" /></MenuFlyout></SplitButton.Flyout>
+                                        </SplitButton>
+                                    </controls:WrapPanel>
+                                </StackPanel>
+                                <Grid x:Name="LogPanel" Grid.Row="1" RowSpacing="6">
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                                    <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="6">
+                                        <TextBlock Text="运行日志" Style="{StaticResource VrfSubsectionTitleStyle}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
+                                        <TextBlock x:Name="LogScopeText" Text="全部（合并）" Style="{StaticResource VrfMutedTextStyle}" VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                                                   AutomationProperties.Name="日志范围" AutomationProperties.LiveSetting="Polite" />
+                                        <Button x:Name="LogShowAllButton" Content="显示全部" Click="OnLogShowAllClick" ToolTipService.ToolTip="回到全部文件的合并日志，并取消文件选择" />
+                                        <Button x:Name="LogTailButton" Content="回到末尾" Click="OnLogTailClick" Visibility="Collapsed" Style="{StaticResource VrfSubtleButtonStyle}" />
+                                        <Button x:Name="LogCopyButton" Content="复制" Click="OnLogCopyClick" Style="{StaticResource VrfSubtleButtonStyle}" />
+                                        <Button x:Name="LogClearButton" Content="清理当前日志" Click="OnLogClearClick" Style="{StaticResource VrfSubtleButtonStyle}" />
+                                        <Button x:Name="PreflightEntryButton" Content="检查组件与模型" Style="{StaticResource VrfSubtleButtonStyle}" ToolTipService.ToolTip="开始前检查组件、模型和参数是否就绪">
+                                            <Button.Flyout>
+                                                <Flyout x:Name="PreflightFlyout" Placement="BottomEdgeAlignedRight">
+                                                    <StackPanel Spacing="6" MinWidth="320" MaxWidth="460">
+                                                        <TextBlock x:Name="PreflightSummary" Text="开始前可检查组件、模型和参数是否就绪。" Style="{StaticResource VrfMutedTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                                        <Button x:Name="PreflightButton" Content="运行预检" Click="OnPreflightClick" HorizontalAlignment="Left" />
+                                                        <ListView x:Name="PreflightList" SelectionMode="None" ItemTemplate="{StaticResource PreflightTemplate}" MaxHeight="240" Visibility="Collapsed" AutomationProperties.Name="预检结果" />
+                                                    </StackPanel>
+                                                </Flyout>
+                                            </Button.Flyout>
+                                        </Button>
+                                    </controls:WrapPanel>
+                                    <ListView x:Name="LogList" Grid.Row="1" SelectionMode="None" IsItemClickEnabled="False" Padding="0" Loaded="OnLogListLoaded" Unloaded="OnLogListUnloaded" AutomationProperties.Name="运行日志">
+                                        <ListView.ItemContainerStyle><Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}"><Setter Property="MinHeight" Value="0" /><Setter Property="Padding" Value="2,1,2,1" /><Setter Property="Margin" Value="0" /></Style></ListView.ItemContainerStyle>
+                                        <ListView.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{x:Bind}" Style="{StaticResource VrfMonoTextStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" /></DataTemplate></ListView.ItemTemplate>
+                                    </ListView>
+                                    <TextBlock x:Name="LogPlaceholder" Grid.Row="1" Text="转录开始后在这里显示运行日志。" Style="{StaticResource VrfMutedTextStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Grid>
+                            </Grid>
+                        </SplitView>
+                        <controls:EmptyState x:Name="EmptyQueue" LineKind="Microphone" Message="添加音频或视频开始转录" Hint="把文件拖到这里，或点击“添加文件”；识别与自动化参数可在设置中调整。" ActionText="添加文件…" ActionClick="OnAddClick" />
+                    </Grid>
+
+                    <Grid x:Name="TabAlign">
+                        <SplitView x:Name="AlignSplit" PanePlacement="Left" DisplayMode="Inline" OpenPaneLength="260" IsPaneOpen="True" PaneClosed="OnAlignPaneClosed">
+                            <SplitView.Pane>
+                                <Border x:Name="AlignPaneBorder" BorderBrush="{ThemeResource VrfLineBrush}" BorderThickness="0,0,1,0">
+                                    <Grid Padding="8" RowSpacing="6">
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                        <TextBlock x:Name="PairHead" Text="文本与视频" Style="{StaticResource VrfSubsectionTitleStyle}" Padding="4,2,4,4" AutomationProperties.HeadingLevel="Level2" />
+                                        <ListView x:Name="AlignList" Grid.Row="1" SelectionMode="Extended" ItemTemplate="{StaticResource QueueTemplate}" ItemContainerStyle="{StaticResource VrfPaneRowStyle}" AutomationProperties.Name="文本与音视频配对列表" SelectionChanged="OnSelectionChanged" IsItemClickEnabled="True" ItemClick="OnAlignItemClick" />
+                                        <Button x:Name="RemovePairButton" Grid.Row="2" Content="移除选中" Click="OnRemovePairClick" HorizontalAlignment="Left" Visibility="Collapsed" ToolTipService.ToolTip="只移除配对记录，保留源文件和字幕" />
+                                    </Grid>
+                                </Border>
+                            </SplitView.Pane>
+                            <Grid Padding="12,10,12,12" RowSpacing="12">
+                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <Button x:Name="PairPaneToggle" Content="配对（0）" Click="OnPairPaneToggleClick" Style="{StaticResource VrfSubtleButtonStyle}" Visibility="Collapsed" />
+                                    <TextBlock x:Name="PairTitle" Grid.Column="1" Text="全部配对" Style="{StaticResource VrfDocTitleStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
+                                </Grid>
+                                <Border Grid.Row="1" Height="1" Background="{ThemeResource VrfLineBrush}" />
+                                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+                                    <StackPanel Spacing="12">
+                                        <controls:SettingRow Title="文本"><controls:SettingRow.Field><TextBlock x:Name="PairSourceText" Style="{StaticResource VrfBodyTextStyle}" IsTextSelectionEnabled="True" TextWrapping="Wrap" /></controls:SettingRow.Field></controls:SettingRow>
+                                        <controls:SettingRow Title="音视频"><controls:SettingRow.Field><TextBlock x:Name="PairMediaText" Style="{StaticResource VrfBodyTextStyle}" IsTextSelectionEnabled="True" TextWrapping="Wrap" /></controls:SettingRow.Field></controls:SettingRow>
+                                        <controls:StatusBadge x:Name="PairBadge" Visibility="Collapsed" />
+                                        <TextBlock x:Name="PairFeedbackText" Text="选择左侧配对查看详情。" Style="{StaticResource VrfBodyTextStyle}" IsTextSelectionEnabled="True" />
+                                        <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="6">
+                                            <TextBlock Text="运行日志见“视频转录”" Style="{StaticResource VrfMutedTextStyle}" VerticalAlignment="Center" />
+                                            <Button Content="查看日志" Click="OnViewPairLogClick" Style="{StaticResource VrfSubtleButtonStyle}" />
+                                            <Button x:Name="ImportPairButton" Content="导入翻译" Click="OnImportPairClick" Visibility="Collapsed" />
+                                        </controls:WrapPanel>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Grid>
+                        </SplitView>
+                        <controls:EmptyState x:Name="EmptyAlign" LineKind="Link" Message="添加 TXT / SRT 并配对音视频" Hint="用 Qwen 对齐器生成字幕时间；模型与语言位于“设置 → 语音转字幕 → Qwen 对齐”。" ActionText="添加 TXT / SRT…" ActionClick="OnAddPairClick" />
+                    </Grid>
+                </Grid>
+                <Border Grid.Row="1" BorderBrush="{ThemeResource VrfLineBrush}" BorderThickness="0,1,0,0">
+                    <controls:WorkspaceStatusBar x:Name="StatusBar">
+                        <controls:WorkspaceStatusBar.Extra>
+                            <Grid>
+                                <controls:WrapPanel x:Name="QueueOutputOptions" HorizontalSpacing="8" VerticalSpacing="6">
+                                    <TextBlock Text="保存到" VerticalAlignment="Center" Style="{StaticResource VrfBodyTextStyle}" />
+                                    <TextBox x:Name="OutputBox" MinWidth="160" Width="260" PlaceholderText="随输入文件目录" AutomationProperties.Name="字幕输出目录，留空随输入文件目录" TextChanged="OnParamEdited" />
+                                    <Button x:Name="PickOutputButton" Content="选择目录" Click="OnPickOutputClick" />
+                                    <Button x:Name="LogToggleButton" Content="日志 ▾" Click="OnLogToggleClick" Style="{StaticResource VrfSubtleButtonStyle}" ToolTipService.ToolTip="显示或收起运行日志；后台持续记录（Ctrl+L）" />
+                                </controls:WrapPanel>
+                                <controls:WrapPanel x:Name="AlignOutputOptions" HorizontalSpacing="8" VerticalSpacing="6" Visibility="Collapsed">
+                                    <TextBlock Text="媒体音轨" VerticalAlignment="Center" Style="{StaticResource VrfBodyTextStyle}" />
+                                    <NumberBox x:Name="AlignTrackBox" Width="92" Minimum="1" Maximum="101" Value="1" SmallChange="1" SpinButtonPlacementMode="Inline" ValueChanged="OnAudioTrackChanged" AutomationProperties.Name="媒体音轨，从 1 开始" />
+                                    <TextBlock Text="保存到" VerticalAlignment="Center" Style="{StaticResource VrfBodyTextStyle}" />
+                                    <TextBox x:Name="AlignOutputBox" MinWidth="160" Width="260" PlaceholderText="配对视频所在目录" AutomationProperties.Name="文本字幕输出目录" />
+                                    <Button x:Name="PickAlignOutputButton" Content="选择目录" Click="OnPickAlignOutputClick" />
+                                </controls:WrapPanel>
+                            </Grid>
+                        </controls:WorkspaceStatusBar.Extra>
+                        <controls:WorkspaceStatusBar.PrimaryAction>
+                            <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="6">
+                                <Button x:Name="RetryTimingButton" Content="重试选中字幕时间" Click="OnRetryTimingClick" ToolTipService.ToolTip="复用 Qwen 完整识别结果，只重新生成字幕时间" />
+                                <Button x:Name="DirectOutputButton" Content="直接输出 SRT" Click="OnDirectOutputClick" Visibility="Collapsed" ToolTipService.ToolTip="保持原 SRT 时间，直接写到输出目录" />
+                                <Button x:Name="StartButton" Style="{StaticResource VrfAccentButtonStyle}" Click="OnStartClick" AutomationProperties.Name="开始转录"><TextBlock x:Name="StartText" Text="添加文件后转录" /></Button>
+                                <Button x:Name="StopButton" Visibility="Collapsed" Click="OnStopClick" AutomationProperties.Name="停止转录" ToolTipService.ToolTip="停止本次任务，保留已完成的字幕"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon infra:IconBinding.Name="Stop" FontSize="14" /><TextBlock x:Name="StopText" Text="停止" /></StackPanel></Button>
+                            </controls:WrapPanel>
+                        </controls:WorkspaceStatusBar.PrimaryAction>
+                    </controls:WorkspaceStatusBar>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Detached after construction and shown inside this same Page when settings takes ownership. -->
+        <Grid x:Name="SettingsRoot" Visibility="Collapsed">
+            <Grid.RowDefinitions><RowDefinition Height="*" /></Grid.RowDefinitions>
+            <ScrollViewer x:Name="SettingsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+                <ContentControl x:Name="ParamBody" IsTabStop="False" HorizontalContentAlignment="Stretch" Padding="0,4,0,12">
+                    <StackPanel x:Name="SettingsSections" Spacing="16" MaxWidth="920" HorizontalAlignment="Left">
+                        <StackPanel x:Name="EngineSettings" Spacing="12">
+                            <ComboBox x:Name="EngineBox" Header="识别引擎" DisplayMemberPath="Label" HorizontalAlignment="Stretch" SelectionChanged="OnEngineChanged" />
+                            <TextBlock x:Name="ParamSummaryText" Style="{StaticResource VrfMutedTextStyle}" />
+                            <TextBlock Text="识别与时间轴参数在对应引擎和对齐设置中调整；修改只影响之后启动的任务。" Style="{StaticResource VrfMutedTextStyle}" />
+                            <NumberBox x:Name="AudioTrackBox" Header="媒体音轨（从 1 开始）" Minimum="1" Maximum="101" Value="1" SmallChange="1" SpinButtonPlacementMode="Inline" Width="180" HorizontalAlignment="Left" ValueChanged="OnAudioTrackChanged" ToolTipService.ToolTip="本次任务选项，随开始命令发送，不写入设置" />
+                        </StackPanel>
+                        <StackPanel x:Name="WhisperPanel" Spacing="12">
+                            <ComboBox x:Name="BackendBox" Header="计算设备" HorizontalAlignment="Stretch" SelectionChanged="OnParamSelectionChanged" />
+                            <TextBlock x:Name="BackendHint" Style="{StaticResource VrfMutedTextStyle}" />
+                            <TextBox x:Name="WhisperModelBox" Header="Whisper 模型文件（留空自动选择已安装模型）" TextChanged="OnParamEdited" />
+                            <Button Content="选择模型…" Click="OnPickModelClick" HorizontalAlignment="Left" />
+                            <ComboBox x:Name="WhisperLanguageBox" Header="识别语言（auto 自动检测）" IsEditable="True" HorizontalAlignment="Stretch" SelectionChanged="OnParamSelectionChanged" TextSubmitted="OnLanguageSubmitted" LostFocus="OnParamLostFocus" />
+                            <ComboBox x:Name="WhisperFormatBox" Header="输出格式" HorizontalAlignment="Stretch" SelectionChanged="OnWhisperFormatChanged" />
+                            <NumberBox x:Name="ParallelBox" Header="并行任务数（1–16）" Minimum="1" Maximum="16" Value="2" SmallChange="1" SpinButtonPlacementMode="Inline" Width="180" HorizontalAlignment="Left" ValueChanged="OnParamNumberChanged" />
+                            <controls:ToggleCheckBox x:Name="TranslateSwitch" Content="翻译为英文" Checked="OnParamToggled" Unchecked="OnParamToggled" />
+                            <controls:ToggleCheckBox x:Name="VadSwitch" Content="启用 VAD" Checked="OnVadToggled" Unchecked="OnVadToggled" />
+                            <NumberBox x:Name="VadThresholdBox" Header="VAD 阈值（0–1）" Minimum="0" Maximum="1" Value="0.55" SmallChange="0.05" LargeChange="0.1" SpinButtonPlacementMode="Inline" Width="180" HorizontalAlignment="Left" ValueChanged="OnParamNumberChanged" />
+                        </StackPanel>
+                        <StackPanel x:Name="QualitySettings" Spacing="12"><StackPanel x:Name="QualityHost" Spacing="8" /></StackPanel>
+                        <StackPanel x:Name="AdvancedSettings" Spacing="12">
+                            <TextBlock Text="高级参数只影响之后启动的 Whisper 任务。不了解影响时请保持默认。" Style="{StaticResource VrfMutedTextStyle}" />
+                            <Button x:Name="ResetAdvancedButton" Content="恢复高级参数默认值…" Click="OnResetAdvancedClick" HorizontalAlignment="Left" />
+                            <StackPanel x:Name="AdvancedHost" Spacing="8" />
+                        </StackPanel>
+                        <StackPanel x:Name="QwenPanel" Spacing="12">
+                            <ComboBox x:Name="QwenModelBox" Header="Qwen3-ASR 识别模型" HorizontalAlignment="Stretch" SelectionChanged="OnParamSelectionChanged" />
+                            <ComboBox x:Name="QwenLanguageBox" Header="识别语言" DisplayMemberPath="Label" HorizontalAlignment="Stretch" SelectionChanged="OnParamSelectionChanged" />
+                            <TextBox x:Name="QwenContextBox" Header="背景提示（可选）" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="140" TextChanged="OnParamEdited" />
+                            <ComboBox x:Name="QwenFormatBox" Header="输出格式" HorizontalAlignment="Stretch" SelectionChanged="OnParamSelectionChanged" />
+                            <StackPanel x:Name="QwenAdvancedHost" Spacing="8" />
+                        </StackPanel>
+                        <StackPanel x:Name="AlignSettings" Spacing="12">
+                            <TextBlock Text="为已有文本或识别结果重新生成时间轴。文本生成字幕使用这里选择的对齐语言；不支持自动检测。" Style="{StaticResource VrfMutedTextStyle}" />
+                            <ToggleSwitch x:Name="WhisperAlignSwitch" Header="Whisper 转录后用 Qwen 重新生成时间轴" OnContent="开" OffContent="关" Toggled="OnAlignToggled" />
+                            <ToggleSwitch x:Name="QwenAlignSwitch" Header="Qwen ASR 使用对齐器生成时间轴" OnContent="开" OffContent="关" Toggled="OnQwenAlignToggled" />
+                            <ComboBox x:Name="AlignerLanguageBox" Header="对齐语言（必选）" DisplayMemberPath="Label" HorizontalAlignment="Stretch" SelectionChanged="OnParamSelectionChanged" />
+                            <StackPanel x:Name="AlignAdvancedHost" Spacing="8" />
+                        </StackPanel>
+                        <StackPanel x:Name="MonitorSettings" Spacing="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="监听文件夹" Style="{StaticResource VrfSectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+                                <TextBlock Text="文件夹中现有及新增的音视频会在大小稳定、可读取后自动加入并转录；停止转录也会停止监听。" Style="{StaticResource VrfMutedTextStyle}" />
+                                <TextBox x:Name="MonitorFolderBox" Header="监听文件夹（音视频，不含 SRT）" TextChanged="OnParamEdited" />
+                                <Button x:Name="PickMonitorFolderButton" Content="选择文件夹…" Click="OnPickMonitorFolderClick" HorizontalAlignment="Left" />
+                                <ComboBox x:Name="MonitorTriggerBox" Header="触发方式" HorizontalAlignment="Stretch" SelectionChanged="OnParamSelectionChanged" />
+                                <NumberBox x:Name="MonitorIntervalBox" Header="扫描间隔（秒，5–3600）" Minimum="5" Maximum="3600" Value="30" SmallChange="5" SpinButtonPlacementMode="Inline" Width="180" HorizontalAlignment="Left" ValueChanged="OnParamNumberChanged" />
+                                <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="6"><Button x:Name="MonitorToggleButton" Content="开启监听" Click="OnMonitorToggleClick" /><TextBlock x:Name="MonitorStatusText" Style="{StaticResource VrfBodyTextStyle}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" /></controls:WrapPanel>
+                            </StackPanel>
+                            <Border Height="1" Background="{ThemeResource VrfLineBrush}" />
+                            <controls:ToggleCheckBox x:Name="AutoTranslateSwitch" Content="转录完成后自动导入批量队列并翻译" Checked="OnParamToggled" Unchecked="OnParamToggled" ToolTipService.ToolTip="生成 SRT 后进入翻译页，按已保存的翻译设置开始翻译，会产生翻译 API 费用。" />
+                            <TextBlock Text="生成 SRT 后进入翻译页，按已保存的翻译设置开始翻译；连续重复字幕可暂停自动导入。" Style="{StaticResource VrfMutedTextStyle}" />
+                            <StackPanel x:Name="AutomationHost" Spacing="8" />
+                        </StackPanel>
+                    </StackPanel>
+                </ContentControl>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Page>

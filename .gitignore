@@ -1,0 +1,269 @@
+# 保留此文件：即使本项目的 .git 仓库元数据已移除，也保留本地忽略规则以备后续初始化仓库使用。
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pytype/
+.hypothesis/
+.tox/
+.nox/
+.venv/
+venv/
+*.egg-info/
+.eggs/
+*.egg
+*.whl
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# 本地环境与密钥
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+
+# 临时与运行时
+tempsrt/
+state/
+*.tmp
+# 注意：*.tmp 要求文件名以 .tmp 结尾，盖不住下面这些后缀
+# （whisper_transcribe/timestamp_repair.py、srt_postprocess.py 的原子写中间产物，
+#  进程被强杀时会残留在用户的媒体/输出目录里）
+*.tmp_repair
+*.tmp_postprocess
+subforge-whisper-*.tmp_whisper
+*.bak
+*.log
+*.whisper.lock
+# whisper 停止标志 <媒体>.<token>.whisper_stop（whisper_transcribe/config.py），
+# 与上面的 .whisper.lock 同族，但扩展名不同，*.whisper.lock 盖不住它
+*.whisper_stop
+*.part
+*.ytdl
+*.dmp
+downloads/
+outputs/
+# 在线视频下载沙箱（media_source/download_service.py 的 TEMP_DIR_NAME）。
+# 输出目录由用户指定，可能落在项目内；取消/崩溃后按设计保留断点文件。
+.subforge_temp/
+
+# 本地用户配置与数据（含敏感信息，不入库）
+# WinUI 业务冒烟的独立源码检出 local_data/temp/winui-smoke/ 与报告
+# local_data/logs/frontend/smoke/ 同属下面的 local_data/ 整目录排除范围。
+# 语音模型与隔离运行时仍在 local_data/components/；语音任务、库缓存和可选诊断
+# 分别在 local_data/temp/speech/、local_data/speech_cache/、local_data/logs/speech/。
+# 模型、wheels、DLL、原始音频/字幕、Qwen 识别片段与对齐检查点一律不入库或源码归档。
+# 现行位置是 local_data/config/（见 subforge_app/local_data_paths.py），已被下面的
+# local_data/ 整目录覆盖。这里保留根目录的旧文件名：subforge_app/user_data_migration.py
+# 会在启动时把它们搬走，但搬迁失败或用户手工还原时旧文件仍会出现在根目录。
+ui_settings.json
+ui_settings.before_*
+api_config.json
+cookies*.txt
+# cookies*.txt 只盖住 cookies.txt 一族。以下两类同样由
+# media_source/auth/cookie_sentinel.py 落盘，且都含明文 Cookie 或其来源元数据：
+#   cookies.meta.json                     （:38,235,248）
+#   .cookie-validation.txt / .cookie-cleaning-validation.txt（:154-157、:303-306）
+# 在线视频 Cookie 与断点现行位置在 local_data/online_video/，旧版
+# state/online_video/ 的已知文件由启动迁移收编；这里防止文件复制到其他位置时漏网。
+cookies*.json
+.cookie-*.txt
+# B 站投稿凭据，由 media_sink/bili/ 的凭据存储落盘，含明文 Cookie
+# （SESSDATA / bili_jct / DedeUserID）及其来源元数据：
+#   credential.json        （凭据本体）
+#   credential.meta.json   （账号、过期时间等元数据）
+# 文件名不以 cookies 开头，上面的 cookies*.json 盖不住它们。
+# 现行位置是 local_data/bili_upload/，已被下面的 local_data/ 整目录覆盖；旧位置
+# state/bili_upload/ 也仍被 state/ 覆盖。这里是防止它们出现在这两个根之外时漏网
+# （例如搬迁失败后用户手工复制出来的一份）。
+credential*.json
+# B 站投稿草稿（subforge_app/bili_drafts.py），含用户尚未发布的稿件标题、简介、
+# 投稿动态，以及本机视频/封面/字幕的完整路径。同样现行位于 local_data/bili_upload/，
+# 读不动时旁置的 bili_drafts.corrupt-*.json 一并盖住。
+bili_drafts*.json
+# 逐视频表单会话含人工编辑内容和本机路径，复制到运行数据根外也不能入库。
+video_submission_session*.json
+# 翻译工作文档、断点目录、恢复副本以及视频表单会话均位于 local_data/，
+# 由整目录规则排除；不能全局忽略 session.json 或全部 JSON 源码资源。
+*.db
+*.sqlite
+*.sqlite3
+# 同上：现行位置 local_data/config/terms.json 与 local_data/legacy_json/。
+terms.json
+legacy_json/
+# 旧版本进程可能仍会在根目录写回，继续兜底忽略
+glossary.json
+proper_nouns.json
+online_video_settings.json
+字段替换.json
+# 旧版本上下文分析 sidecar：程序已不再读写，继续忽略以免被误提交
+*.context.json
+# 本地运行数据根目录：用户配置（config/）、术语、旧版 JSON 留存、组件库、
+# 应用任务暂存（temp/，含 Whisper WAV/参数及短寿命 Cookie 会话快照）、英语词典镜像、
+# B 站投稿凭据与草稿（bili_upload/）、日志全在这里，
+# 整目录不入库、不进发布包。
+# 注意 resources/ 与它相反——那是随程序发布的只读资源，必须入库。
+# 包括 local_data/term_presets/ 的预设文件与索引，禁止进入源码归档。
+# Codex app-server 的空请求工作目录 (local_data/temp/codex_app_server/) 同样是短期运行时数据。
+# OpenCode CLI 副本在 local_data/components/opencode_cli/，独立数据在 local_data/opencode_cli/，
+# 官方安装暂存位于 local_data/components/downloads/opencode_cli/，正常结束或取消后清理。
+# 临时空目录在 local_data/temp/opencode_cli/；均禁止入库和源码归档。
+# 性能诊断 JSONL、测量汇总与临时场景位于 local_data/logs/performance/，同样禁止入库。
+# UI 参考仓库及本地对照截图位于 local_data/temp/ui-reference/，不入库、不进入源码归档。
+# translation/ 和 video_submission/ 含私人的字幕正文、断点与投稿表单，禁止入库和归档。
+local_data/
+
+# 不要全局忽略 *.json；可复用配置以 *.example.json 提交
+!*.example.json
+
+# IDE
+.vscode/
+.idea/
+.claude/
+*.swp
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 构建产物
+dist/
+build/
+
+# WinUI 前端源码目录 frontend/（计划/原型阶段）的兜底防线。
+# 受管构建输出、obj、NuGet/.NET 缓存和日志位于 local_data/build/winui/、local_data/cache/、
+# local_data/logs/frontend/（subforge_app/local_data_paths.py），已被上面的 local_data/ 整目录覆盖；
+# 下面只防构建入口被绕过、IDE 直接构建或 SDK 工具落到源码树内的情况。
+# 只写 frontend/ 之下的范围规则：不放宽 local_data/ 与二进制排除，不全局忽略 *.json。
+frontend/**/bin/
+frontend/**/obj/
+frontend/**/.vs/
+frontend/**/.nuget/
+frontend/**/.dotnet/
+frontend/**/packages/
+frontend/**/publish/
+frontend/**/artifacts/
+frontend/**/TestResults/
+frontend/**/*.user
+frontend/**/*.suo
+frontend/**/*.rsuser
+frontend/**/*.pdb
+frontend/**/*.nupkg
+frontend/**/*.snupkg
+frontend/**/*.binlog
+frontend/**/*.msix
+frontend/**/*.msixbundle
+frontend/**/*.appx
+frontend/**/*.pri
+frontend/**/*.snk
+# Visual Studio 的用户级状态目录在任何位置都不入库。
+.vs/
+
+# Git 仓库仅同步纯文本的源码、测试、文档、配置样例与文本资源。
+# 二进制资源、可执行文件、模型、媒体与归档文件一律只在本机保留。
+# 不要在这里忽略 *.json：可复用的 JSON 资源/示例需要入库；含敏感信息的
+# API 配置已由上方 api_config.json 和 local_data/ 规则单独排除。
+
+# 可执行文件、库与编译中间产物
+*.exe
+*.com
+*.msi
+*.dll
+*.so
+*.dylib
+*.lib
+*.a
+*.o
+*.obj
+*.class
+*.jar
+*.pyd
+*.bin
+
+# 模型、序列化数据与字体
+*.gguf
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.pickle
+*.pkl
+*.joblib
+*.ttf
+*.otf
+*.woff
+*.woff2
+
+# 图像、音视频与文档二进制
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.webp
+*.tif
+*.tiff
+*.ico
+*.mp3
+*.wav
+*.flac
+*.ogg
+*.m4a
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.webm
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+
+# 归档与磁盘镜像
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+*.bz2
+*.xz
+*.iso
+
+# 描述文件和文本资源始终允许跟踪；AGENTS.md/README.md/docs/ 不受二进制规则影响。
+!AGENTS.md
+!**/AGENTS.md
+!README.md
+!**/README.md
+!*.md
+!*.txt
+
+# 本地源码备份（Backup-LinguaForge.bat 生成的时间戳 ZIP）
+/backups/
+# 编辑器或手工保留的源码备份副本
+*.bak*
+
+# 第三方原生运行时（仅在本机保留，不纳入源码仓库）
+/Cpp/
+/CppCuBlas/
+/tools/*.exe
+/tools/pot-provider/
+/tools/yt-dlp/
+/tools/deno/
+
+# whisper 模型与二进制已由上面的纯文本 Git 范围规则排除

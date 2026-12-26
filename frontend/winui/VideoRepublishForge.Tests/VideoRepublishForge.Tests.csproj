@@ -1,0 +1,61 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Non-window unit tests (plan 9.1 "Python/C# contract" and ViewModel layers will grow here).
+    P1 covers only the synthetic data generator and time code helpers from Contracts.
+    Real WinUI window checks (IME, focus, DPI) are manual acceptance items, not part of this project.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>VideoRepublishForge.Tests</RootNamespace>
+    <AssemblyName>VideoRepublishForge.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VideoRepublishForge.Contracts\VideoRepublishForge.Contracts.csproj" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\ObservableBase.cs" Link="FrontendSource\ObservableBase.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\VersionedDrafts.cs" Link="FrontendSource\VersionedDrafts.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\MotionPreference.cs" Link="FrontendSource\MotionPreference.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\SubmissionEditState.cs" Link="FrontendSource\SubmissionEditState.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\AppearanceMath.cs" Link="FrontendSource\AppearanceMath.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\PixelBlur.cs" Link="FrontendSource\PixelBlur.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\TokenGroups.cs" Link="FrontendSource\TokenGroups.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\UiHeartbeatMonitor.cs" Link="FrontendSource\UiHeartbeatMonitor.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\SubmissionReloadEdge.cs" Link="FrontendSource\SubmissionReloadEdge.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\SubmissionAutosave.cs" Link="FrontendSource\SubmissionAutosave.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\ChildPlacement.cs" Link="FrontendSource\ChildPlacement.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\PendingSaves.cs" Link="FrontendSource\PendingSaves.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\ViewModels\SubmissionRows.cs" Link="FrontendSource\SubmissionRows.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\DocumentSelection.cs" Link="FrontendSource\DocumentSelection.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\NoticeCenter.cs" Link="FrontendSource\NoticeCenter.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\LogBuffer.cs" Link="FrontendSource\LogBuffer.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\StateMap.cs" Link="FrontendSource\StateMap.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\LayoutMath.cs" Link="FrontendSource\LayoutMath.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\KeyChord.cs" Link="FrontendSource\KeyChord.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\IconMap.cs" Link="FrontendSource\IconMap.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\HostNotices.cs" Link="FrontendSource\HostNotices.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\DocumentLabels.cs" Link="FrontendSource\DocumentLabels.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\ParamRules.cs" Link="FrontendSource\ParamRules.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\QueueText.cs" Link="FrontendSource\QueueText.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\SettingsNavModel.cs" Link="FrontendSource\SettingsNavModel.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\ComponentRows.cs" Link="FrontendSource\ComponentRows.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\Infrastructure\ProviderRules.cs" Link="FrontendSource\ProviderRules.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\ViewModels\QueueRows.cs" Link="FrontendSource\QueueRows.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\ViewModels\IncrementalRows.cs" Link="FrontendSource\IncrementalRows.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\ViewModels\TermDraftTable.cs" Link="FrontendSource\TermDraftTable.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\ViewModels\SubtitleRowViewModel.cs" Link="FrontendSource\SubtitleRowViewModel.cs" />
+    <Compile Include="..\VideoRepublishForge.Frontend\ViewModels\SubtitleDocumentSession.cs" Link="FrontendSource\SubtitleDocumentSession.cs" />
+    <Content Include="..\..\..\resources\frontend_protocol\valid-messages.jsonl" Link="Fixtures\valid-messages.jsonl" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\..\resources\frontend_protocol\invalid-messages.json" Link="Fixtures\invalid-messages.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

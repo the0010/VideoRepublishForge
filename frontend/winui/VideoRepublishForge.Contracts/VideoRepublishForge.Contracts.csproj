@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Contracts: protocol DTOs and the deterministic synthetic subtitle generator.
+    Plain net8.0 (no WinUI) so it can be unit-tested without a window. In P1 it holds only
+    the synthetic data model; the real JSONL protocol DTOs arrive in P2 (plan section 4).
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>VideoRepublishForge.Contracts</RootNamespace>
+    <AssemblyName>VideoRepublishForge.Contracts</AssemblyName>
+  </PropertyGroup>
+
+</Project>

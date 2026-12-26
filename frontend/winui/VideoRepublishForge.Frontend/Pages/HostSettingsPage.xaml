@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="VideoRepublishForge.Frontend.Pages.HostSettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
+    <!-- Keep this shell so the XAML compiler registers the Frame navigation target. -->
+</Page>

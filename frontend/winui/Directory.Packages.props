@@ -1,0 +1,32 @@
+<Project>
+
+  <!--
+    Central package versions (the P1 "dependency lock", plan section 6 P1 item 6).
+
+    STATUS: MEASURED ON ONE MACHINE, NOT LOCKED. Microsoft.WindowsAppSDK 2.5.1 builds (framework-dependent
+    and self-contained, 0 warnings / 0 errors, 70 unit tests green) and launches stably. It replaced
+    1.6.250108002, whose self-contained build crashed with 0xc0000374 (heap corruption) in about 40 percent
+    of launches (RoGetActivationFactory / Microsoft.WindowsAppRuntime.dll activation hook); 1.6 is also out
+    of support. WindowsAppSDK 2.5.1 requires Microsoft.Windows.SDK.BuildTools >= 10.0.26100.4654 (NU1605 on
+    restore otherwise), hence the BuildTools pin below. Measurements: docs/winui-p1-prototype-notes-20261025.md.
+    Before the lock is declared done: enable RestorePackagesWithLockFile and commit the generated
+    packages.lock.json files.
+
+    Deliberately minimal: no MVVM toolkit and no DataGrid package. The prototype uses a hand-written
+    INotifyPropertyChanged base and a custom virtualized ListView grid, so the DataGrid decision (plan 5.3)
+    is not pre-empted by a dependency.
+  -->
+
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.5.1" />
+    <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.4654" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageVersion Include="xunit" Version="2.9.2" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+</Project>

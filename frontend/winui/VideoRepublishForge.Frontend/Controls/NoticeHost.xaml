@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="VideoRepublishForge.Frontend.Controls.NoticeHost"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    HorizontalAlignment="Stretch" VerticalAlignment="Top" IsTabStop="False">
+
+    <!--
+        The global notice stack: InfoBars in their own strip ABOVE the page (the shell puts this control in a row over the page frame), so a notice that stays
+        until it is closed (an error) can never cover a button of the page: the page simply starts lower while it is there. Up to two bars are visible, more scroll.
+        All rules (de-duplication by id, how long a notice stays, the recent list) are in Infrastructure/NoticeCenter.cs; this control only draws them.
+    -->
+    <ScrollViewer x:Name="StackScroll" MaxHeight="150" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+        <StackPanel x:Name="Stack" Spacing="8" />
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="VideoRepublishForge.Frontend.Controls.StatusBadge"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+
+    <!--
+        A state is always TEXT + GLYPH + colour (colour alone is never the signal). Colours come from the Vrf state brushes through
+        ThemeResource inside visual states, so a theme change repaints the badge without any code.
+    -->
+    <Border x:Name="Root" CornerRadius="{StaticResource VrfBadgeRadius}" Padding="8,3,8,3" HorizontalAlignment="Left" VerticalAlignment="Center"
+            Background="{ThemeResource VrfStateNeutralBgBrush}">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="KindStates">
+                <VisualState x:Name="Neutral" />
+                <VisualState x:Name="Running">
+                    <VisualState.Setters>
+                        <Setter Target="Root.Background" Value="{ThemeResource VrfStateRunningBgBrush}" />
+                        <Setter Target="GlyphIcon.Foreground" Value="{ThemeResource VrfStateRunningFgBrush}" />
+                        <Setter Target="LabelText.Foreground" Value="{ThemeResource VrfStateRunningFgBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Paused">
+                    <VisualState.Setters>
+                        <Setter Target="Root.Background" Value="{ThemeResource VrfStatePausedBgBrush}" />
+                        <Setter Target="GlyphIcon.Foreground" Value="{ThemeResource VrfStatePausedFgBrush}" />
+                        <Setter Target="LabelText.Foreground" Value="{ThemeResource VrfStatePausedFgBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Completed">
+                    <VisualState.Setters>
+                        <Setter Target="Root.Background" Value="{ThemeResource VrfStateCompletedBgBrush}" />
+                        <Setter Target="GlyphIcon.Foreground" Value="{ThemeResource VrfStateCompletedFgBrush}" />
+                        <Setter Target="LabelText.Foreground" Value="{ThemeResource VrfStateCompletedFgBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Failed">
+                    <VisualState.Setters>
+                        <Setter Target="Root.Background" Value="{ThemeResource VrfStateFailedBgBrush}" />
+                        <Setter Target="GlyphIcon.Foreground" Value="{ThemeResource VrfStateFailedFgBrush}" />
+                        <Setter Target="LabelText.Foreground" Value="{ThemeResource VrfStateFailedFgBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <!-- "Needs checking" (the outcome of an upload is unknown) uses the amber paused colours but its own glyph and text. -->
+                <VisualState x:Name="NeedsCheck">
+                    <VisualState.Setters>
+                        <Setter Target="Root.Background" Value="{ThemeResource VrfStatePausedBgBrush}" />
+                        <Setter Target="GlyphIcon.Foreground" Value="{ThemeResource VrfStatePausedFgBrush}" />
+                        <Setter Target="LabelText.Foreground" Value="{ThemeResource VrfStatePausedFgBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+        <StackPanel Orientation="Horizontal" Spacing="4">
+            <FontIcon x:Name="GlyphIcon" FontSize="12" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" VerticalAlignment="Center"
+                      Foreground="{ThemeResource VrfStateNeutralFgBrush}" />
+            <TextBlock x:Name="LabelText" FontSize="12" VerticalAlignment="Center" TextWrapping="NoWrap"
+                       Foreground="{ThemeResource VrfStateNeutralFgBrush}" />
+        </StackPanel>
+    </Border>
+</UserControl>

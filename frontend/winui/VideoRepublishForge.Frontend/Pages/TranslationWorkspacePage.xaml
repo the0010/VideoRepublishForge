@@ -1,0 +1,482 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="VideoRepublishForge.Frontend.Pages.TranslationWorkspacePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:infra="using:VideoRepublishForge.Frontend.Infrastructure"
+    xmlns:vm="using:VideoRepublishForge.Frontend.ViewModels"
+    xmlns:controls="using:VideoRepublishForge.Frontend.Controls"
+    Background="Transparent"
+    AllowDrop="True"
+    DragEnter="OnDragEnter"
+    DragOver="OnDragOver"
+    DragLeave="OnDragLeave"
+    Drop="OnDrop"
+    KeyDown="OnPageKeyDown"
+    SizeChanged="OnPageSizeChanged">
+
+    <!--
+        Real translation workspace, laid out like the Qt page. ONE surface (no stack of cards): header with the import action; below it the
+        left file pane (draggable, 220-360) and the open file; the log drawer and the status bar sit inside the same surface. The open file has
+        ONE adaptive command area (file title and video link, selected-row hint and retranslate, row operations, display, export: one row when
+        wide, two rows when narrow). Low-frequency row operations (merge, delete, undo/redo, check, row filter, jump) are in the "行操作" menu and
+        in the row menu; nothing was removed. The translation is edited inside the selected row: on an explicit edit the editor is moved into
+        the row's cell and moved back before the row container is recycled. "检查字幕与人名" opens a modal dialog layer over the page. The host
+        owns every document, row, revision and task; this page shows them, sends commands and keeps unsubmitted editor text until the host
+        confirms.
+    -->
+
+    <Page.Resources>
+        <!-- Preview rows get their font size from the list (preview_font_size) and MaxLines from the density preference (preview_visible_lines). -->
+        <Style x:Key="VrfRowBodyStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource VrfTextBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style x:Key="VrfRowMutedStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource VrfMutedBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <!-- Opening a file (list selection) and ticking it for batch actions (the check box) are separate. -->
+        <DataTemplate x:Key="DocumentTemplate" x:DataType="vm:WorkspaceDocument">
+            <Grid ColumnSpacing="2" Padding="0,4,2,4" AutomationProperties.Name="{x:Bind Display, Mode=OneWay}"
+                  ToolTipService.ToolTip="{x:Bind Path=Path, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <CheckBox IsChecked="{x:Bind CheckedState, Mode=TwoWay}" MinWidth="0" Width="32" VerticalAlignment="Center"
+                          AutomationProperties.Name="{x:Bind CheckName, Mode=OneWay}" />
+                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind Display, Mode=OneWay}" Style="{StaticResource VrfSubsectionTitleStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <controls:StatusBadge Kind="{x:Bind StateKind, Mode=OneWay}" Text="{x:Bind StateLabel, Mode=OneWay}" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Bind Detail, Mode=OneWay}" Style="{StaticResource VrfMutedTextStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <ProgressBar Minimum="0" Maximum="100" Value="{x:Bind ProgressPercent, Mode=OneWay}" Visibility="{x:Bind ShowProgress, Mode=OneWay}"
+                                 AutomationProperties.AccessibilityView="Raw" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <!-- The columns follow the table's ColumnLayout (header and rows together, set in code); margins match the header texts. -->
+        <DataTemplate x:Key="RowTemplate" x:DataType="vm:WorkspaceRow">
+            <Grid Padding="0,6" AutomationProperties.Name="{x:Bind AutomationName, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="52" />
+                    <ColumnDefinition Width="112" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{x:Bind Number}" Margin="8,0,12,0" HorizontalAlignment="Right" Style="{StaticResource VrfMonoTextStyle}" />
+                <StackPanel Grid.Column="1" Margin="8,0">
+                    <TextBlock Text="{x:Bind Start}" Style="{StaticResource VrfMonoTextStyle}" />
+                    <TextBlock Text="{x:Bind End}" Style="{StaticResource VrfMonoTextStyle}" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Margin="8,0" Text="{x:Bind Source}" Style="{StaticResource VrfRowBodyStyle}" />
+                <Grid Grid.Column="3" Margin="8,0">
+                    <Grid x:Name="TranslationReadout">
+                    <TextBlock Text="{x:Bind Translation, Mode=OneWay}" Visibility="{x:Bind TranslationVisibility, Mode=OneWay}" Style="{StaticResource VrfRowBodyStyle}" />
+                    <TextBlock Text="{x:Bind StatusText, Mode=OneWay}" Visibility="{x:Bind PendingVisibility, Mode=OneWay}" Style="{StaticResource VrfRowMutedStyle}" />
+                    <!-- A dot in the corner: this row has translation text in the editor that was not submitted. -->
+                    <TextBlock Text="●" Visibility="{x:Bind HasDraft, Mode=OneWay}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                               Foreground="{ThemeResource VrfAccentBrush}" FontSize="10" AutomationProperties.AccessibilityView="Raw" />
+                    </Grid>
+                    <!-- The editor lives here while this row is being edited (see FocusEditor / ReturnInlineEditor). -->
+                    <ContentControl x:Name="InlineEditorHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                </Grid>
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid x:Name="Root" Margin="24,12,24,12" RowSpacing="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <controls:PageHeader x:Name="PageTitle" Grid.Row="0" Title="字幕翻译" Description="添加 SRT 字幕后，翻译勾选的文件；未勾选时翻译当前文件。也可以把 .srt 文件或文件夹拖进窗口。">
+            <controls:PageHeader.Actions>
+                <SplitButton x:Name="ImportButton" Click="OnImportSplitClick" AutomationProperties.Name="导入字幕">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon infra:IconBinding.Name="Import" FontSize="14" />
+                        <TextBlock Text="导入字幕" />
+                    </StackPanel>
+                    <SplitButton.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuFlyoutItem x:Name="ImportFilesItem" Text="选择字幕文件…" Click="OnAddClick" infra:IconBinding.Name="OpenFile" KeyboardAcceleratorTextOverride="Ctrl+O" />
+                            <MenuFlyoutItem x:Name="ImportFolderItem" Text="选择字幕文件夹…" Click="OnAddFolderClick" infra:IconBinding.Name="OpenFolder" />
+                        </MenuFlyout>
+                    </SplitButton.Flyout>
+                </SplitButton>
+            </controls:PageHeader.Actions>
+        </controls:PageHeader>
+
+        <!-- The workspace surface: files and table, then the log drawer and the status bar, all inside the same surface. -->
+        <Border Grid.Row="1" Style="{StaticResource VrfSurfaceStyle}" Padding="0">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Grid x:Name="WorkArea" Grid.Row="0">
+                    <!-- Nothing open yet: the whole area is the drop target, with the next step. -->
+                    <controls:EmptyState x:Name="EmptyPage" Message="把 .srt 字幕文件或文件夹拖到这里" Hint="也可以点“导入字幕”选择文件夹；导入后翻译勾选的文件，未勾选时翻译当前文件。"
+                                         ActionText="选择字幕文件…" ActionClick="OnAddClick" />
+
+                    <Border x:Name="Surface" Padding="0" Visibility="Collapsed">
+                        <Grid x:Name="SurfaceGrid">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition x:Name="PaneColumn" Width="260" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <controls:ColumnResizeGrip x:Name="PaneDivider" Grid.Column="1" Width="5" DragDelta="OnPaneDragDelta" AutomationProperties.Name="调整文件窗格宽度" />
+
+                            <Grid x:Name="DetailPane" Grid.Column="2" RowSpacing="0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!-- The command area. Wide: [file | selection | view] on one row; narrow: the file on its own row, selection left and view right under
+                                     it (arranged by code from the widths of the groups). -->
+                                <Grid x:Name="CommandBar" Grid.Row="0" Margin="12,8,12,6" ColumnSpacing="16" RowSpacing="6" SizeChanged="OnCommandBarSizeChanged">
+                                    <FlyoutBase.AttachedFlyout>
+                                        <Flyout x:Name="JumpFlyout" Opened="OnJumpFlyoutOpened">
+                                            <StackPanel Spacing="8" MinWidth="200">
+                                                <NumberBox x:Name="JumpBox" Header="行号" Minimum="1" SpinButtonPlacementMode="Hidden" ValidationMode="InvalidInputOverwritten"
+                                                           AutomationProperties.Name="行号" />
+                                                <Button Content="跳转" Style="{StaticResource VrfAccentButtonStyle}" Click="OnJumpGoClick">
+                                                    <Button.KeyboardAccelerators>
+                                                        <KeyboardAccelerator Key="Enter" />
+                                                    </Button.KeyboardAccelerators>
+                                                </Button>
+                                            </StackPanel>
+                                        </Flyout>
+                                    </FlyoutBase.AttachedFlyout>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <!-- The open file: name, and the video it belongs to as a capsule. In a narrow window it also opens the file drawer. -->
+                                    <Grid x:Name="ObjectHeader" MinWidth="240" ColumnSpacing="8" VerticalAlignment="Center">
+                                        <Grid.ContextFlyout>
+                                            <MenuFlyout>
+                                                <MenuFlyoutItem x:Name="CopyPathButton" Text="复制完整路径" infra:IconBinding.Name="Copy" Click="OnCopyPathClick" />
+                                                <MenuFlyoutItem x:Name="OpenFolderButton" Text="打开所在文件夹" infra:IconBinding.Name="OpenFolder" Click="OnOpenFolderClick" />
+                                            </MenuFlyout>
+                                        </Grid.ContextFlyout>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ToggleButton x:Name="FilesToggle" Visibility="Collapsed" Checked="OnFilesToggleChanged" Unchecked="OnFilesToggleChanged" AutomationProperties.Name="显示或隐藏字幕文件列表">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <FontIcon infra:IconBinding.Name="BulletedList" FontSize="14" />
+                                                <TextBlock x:Name="FilesToggleText" Text="文件" />
+                                            </StackPanel>
+                                        </ToggleButton>
+                                        <TextBlock x:Name="TitleText" Grid.Column="1" Style="{StaticResource VrfDocTitleStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                                                   VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
+                                        <DropDownButton x:Name="LinkButton" Grid.Column="2" Visibility="Collapsed" AutomationProperties.Name="视频关联">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <FontIcon infra:IconBinding.Name="Link" FontSize="14" />
+                                                <TextBlock x:Name="LinkText" />
+                                            </StackPanel>
+                                            <DropDownButton.Flyout>
+                                                <MenuFlyout x:Name="LinkMenu" Opening="OnLinkMenuOpening" Placement="BottomEdgeAlignedRight" />
+                                            </DropDownButton.Flyout>
+                                        </DropDownButton>
+                                    </Grid>
+
+                                    <!-- What applies to the selected rows. -->
+                                    <StackPanel x:Name="SelectionGroup" Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <TextBlock x:Name="SelectionText" MinWidth="72" Style="{StaticResource VrfMutedTextStyle}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                                        <Button x:Name="RowsButton" Click="OnRetranslateRowsClick" AutomationProperties.Name="重新翻译选中的行" ToolTipService.ToolTip="重新翻译选中的行（Ctrl+T）">
+                                            <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon infra:IconBinding.Name="Sync" FontSize="14" /><TextBlock Text="重新翻译" /></StackPanel>
+                                        </Button>
+                                    </StackPanel>
+
+                                    <!-- View: the row operations menu, display and export. -->
+                                    <StackPanel x:Name="ViewGroup" Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <DropDownButton x:Name="MoreRowsButton" AutomationProperties.Name="行操作" ToolTipService.ToolTip="合并、删除、撤销重做、检查字幕、行筛选、跳到行">
+                                            <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon infra:IconBinding.Name="Edit" FontSize="14" /><TextBlock Text="行操作" /></StackPanel>
+                                            <DropDownButton.Flyout>
+                                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                    <MenuFlyoutItem x:Name="MergeRowsButton" Text="合并选中的行" Click="OnMergeRowsClick" KeyboardAcceleratorTextOverride="Ctrl+M" />
+                                                    <MenuFlyoutItem x:Name="DeleteRowsButton" Text="删除选中的行" Click="OnDeleteRowsClick" KeyboardAcceleratorTextOverride="Delete" />
+                                                    <MenuFlyoutSeparator />
+                                                    <MenuFlyoutItem x:Name="UndoButton" Text="撤销译文编辑" Click="OnUndoClick" />
+                                                    <MenuFlyoutItem x:Name="RedoButton" Text="重做译文编辑" Click="OnRedoClick" />
+                                                    <MenuFlyoutSeparator />
+                                                    <MenuFlyoutItem x:Name="CheckButton" Text="检查字幕与人名…" Click="OnCheckClick"
+                                                                    ToolTipService.ToolTip="本地检查重复字幕、重复词与拼写，并把词加入术语表" />
+                                                    <MenuFlyoutSeparator />
+                                                    <MenuFlyoutSubItem x:Name="RowFilterItem" Text="行筛选">
+                                                        <RadioMenuFlyoutItem x:Name="FilterAllRows" GroupName="row-filter" Text="全部行" Tag="all" IsChecked="True" Click="OnRowFilterClick" />
+                                                        <RadioMenuFlyoutItem x:Name="FilterUntranslatedRows" GroupName="row-filter" Text="仅未翻译" Tag="untranslated" Click="OnRowFilterClick" />
+                                                    </MenuFlyoutSubItem>
+                                                    <MenuFlyoutItem x:Name="JumpButton" Text="跳到行…" Click="OnJumpMenuClick" KeyboardAcceleratorTextOverride="Ctrl+G"
+                                                                    ToolTipService.ToolTip="跳到行号（Ctrl+G）" />
+                                                </MenuFlyout>
+                                            </DropDownButton.Flyout>
+                                        </DropDownButton>
+                                        <DropDownButton x:Name="DisplayButton" AutomationProperties.Name="显示选项">
+                                            <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon infra:IconBinding.Name="View" FontSize="14" /><TextBlock Text="显示" /></StackPanel>
+                                            <DropDownButton.Flyout>
+                                                <Flyout x:Name="DisplayFlyout" Opening="OnDisplayFlyoutOpening">
+                                                    <StackPanel Spacing="10" MinWidth="220">
+                                                        <ComboBox x:Name="DensityBox" Header="每格显示行数" HorizontalAlignment="Stretch" AutomationProperties.Name="每格显示行数">
+                                                            <ComboBoxItem Content="紧凑（2 行）" Tag="2" />
+                                                            <ComboBoxItem Content="标准（3 行）" Tag="3" />
+                                                            <ComboBoxItem Content="宽松（5 行）" Tag="5" />
+                                                        </ComboBox>
+                                                        <NumberBox x:Name="FontSizeBox" Header="字号（9–24）" Minimum="9" Maximum="24" SmallChange="1" SpinButtonPlacementMode="Inline"
+                                                                   ValidationMode="InvalidInputOverwritten" AutomationProperties.Name="字幕字号" />
+                                                        <Button Content="应用" Style="{StaticResource VrfAccentButtonStyle}" Click="OnDisplayApplyClick" />
+                                                    </StackPanel>
+                                                </Flyout>
+                                            </DropDownButton.Flyout>
+                                        </DropDownButton>
+                                        <DropDownButton x:Name="ExportButton" AutomationProperties.Name="导出">
+                                            <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon infra:IconBinding.Name="Export" FontSize="14" /><TextBlock Text="导出" /></StackPanel>
+                                            <DropDownButton.Flyout>
+                                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                    <MenuFlyoutItem Text="导出当前文件：译文 SRT" Click="OnExportTranslatedClick" />
+                                                    <MenuFlyoutItem Text="导出当前文件：双语 SRT" Click="OnExportBilingualClick" />
+                                                    <MenuFlyoutItem Text="导出当前文件：原文 SRT" Click="OnExportOriginalClick" />
+                                                    <MenuFlyoutSeparator />
+                                                    <MenuFlyoutItem Text="导出全部文件的译文 SRT" Click="OnExportAllClick" />
+                                                    <MenuFlyoutSeparator />
+                                                    <MenuFlyoutSubItem x:Name="FolderButton" Text="导出目录" ToolTipService.ToolTip="导出目录：原文件所在目录">
+                                                        <MenuFlyoutItem x:Name="FolderCurrentItem" IsEnabled="False" Text="当前：原文件所在目录" />
+                                                        <MenuFlyoutItem Text="使用原文件所在目录" Click="OnUseSourceFolderClick" />
+                                                        <MenuFlyoutItem Text="选择导出目录…" Click="OnChooseFolderClick" />
+                                                    </MenuFlyoutSubItem>
+                                                    <!-- Output options (folder rule, automatic export, sub-folders) are Settings, 导出; this entry only jumps there. -->
+                                                    <MenuFlyoutItem x:Name="OptionsButton" Text="打开导出设置…" Click="OnOptionsClick" />
+                                                </MenuFlyout>
+                                            </DropDownButton.Flyout>
+                                        </DropDownButton>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Object-related, persistent: the source file changed or is gone. -->
+                                <InfoBar x:Name="SourceBar" Grid.Row="1" Severity="Warning" IsOpen="False" IsClosable="False" Margin="12,0,12,4">
+                                    <InfoBar.Content>
+                                        <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="6" Margin="0,0,0,8">
+                                            <Button x:Name="KeepSavedButton" Content="继续使用已保存的工作文档" Click="OnKeepSavedClick" />
+                                            <Button x:Name="ReloadSourceButton" Content="重新读取文件" Click="OnReloadSourceClick" />
+                                        </controls:WrapPanel>
+                                    </InfoBar.Content>
+                                </InfoBar>
+
+                                <!-- Where the window is in the file, and the way back to the rows above it (a jump starts a window in the middle). -->
+                                <Grid Grid.Row="3" Padding="12,0,12,2" ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="PositionText" Style="{StaticResource VrfMutedTextStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                    <Button x:Name="PreviousButton" Grid.Column="1" Content="显示前面的行" Style="{StaticResource VrfSubtleButtonStyle}" Visibility="Collapsed" Click="OnPreviousClick" />
+                                </Grid>
+
+                                <Grid Grid.Row="4">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <Border BorderBrush="{ThemeResource VrfLineBrush}" BorderThickness="0,1,0,0" Padding="12,0">
+                                        <controls:SubtitleHeaderControl x:Name="TableHeader" />
+                                    </Border>
+                                    <Grid Grid.Row="1" Padding="12,0,12,0">
+                                        <ListView x:Name="RowList" SelectionMode="Extended" ShowsScrollingPlaceholders="False"
+                                                  ItemTemplate="{StaticResource RowTemplate}" ItemContainerStyle="{StaticResource VrfTableRowStyle}"
+                                                  AutomationProperties.Name="字幕行列表" SelectionChanged="OnRowSelectionChanged"
+                                                  ContextRequested="OnRowContextRequested" DoubleTapped="OnRowDoubleTapped">
+                                            <ListView.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <ItemsStackPanel ItemsUpdatingScrollMode="KeepItemsInView" />
+                                                </ItemsPanelTemplate>
+                                            </ListView.ItemsPanel>
+                                            <ListView.ContextFlyout>
+                                                <MenuFlyout x:Name="RowMenu" Opening="OnRowMenuOpening">
+                                                    <MenuFlyoutItem x:Name="RowMenuEdit" Text="编辑译文" infra:IconBinding.Name="Edit" Click="OnEditRowClick" KeyboardAcceleratorTextOverride="F2" />
+                                                    <MenuFlyoutItem x:Name="RowMenuRetranslate" Text="重新翻译" infra:IconBinding.Name="Sync" Click="OnRetranslateRowsClick" KeyboardAcceleratorTextOverride="Ctrl+T" />
+                                                    <MenuFlyoutItem x:Name="RowMenuMerge" Text="合并选中的行" Click="OnMergeRowsClick" KeyboardAcceleratorTextOverride="Ctrl+M" />
+                                                    <MenuFlyoutItem x:Name="RowMenuDelete" Text="删除选中的行" infra:IconBinding.Name="Remove" Click="OnDeleteRowsClick" KeyboardAcceleratorTextOverride="Delete" />
+                                                    <MenuFlyoutSeparator />
+                                                    <MenuFlyoutItem x:Name="RowMenuCopySource" Text="复制原文" infra:IconBinding.Name="Copy" Click="OnCopySourceClick" />
+                                                    <MenuFlyoutItem x:Name="RowMenuCopyTranslation" Text="复制译文" Click="OnCopyTranslationClick" />
+                                                </MenuFlyout>
+                                            </ListView.ContextFlyout>
+                                        </ListView>
+                                        <TextBlock x:Name="EmptyRows" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                                                   Style="{StaticResource VrfMutedTextStyle}" TextWrapping="Wrap" Text="从左侧选择字幕文件，在这里校对译文。" IsHitTestVisible="False" />
+                                    </Grid>
+                                </Grid>
+
+                                <!-- The translation editor. It has no place of its own: it is parked here, collapsed, and moved into the cell of the row being edited
+                                     (multi-line and IME input need a real text box). -->
+                                <Border x:Name="EditorBar" Grid.Row="5" Padding="0,2,0,2" Visibility="Collapsed">
+                                    <Grid RowSpacing="4">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBox x:Name="Editor" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxHeight="160"
+                                                 IsEnabled="False" TextChanged="OnEditorTextChanged" KeyDown="OnEditorKeyDown"
+                                                 AutomationProperties.Name="当前行译文编辑框" />
+                                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6">
+                                            <Button x:Name="CommitButton" Content="提交译文" ToolTipService.ToolTip="Ctrl+Enter 提交译文" Click="OnCommitClick" />
+                                            <Button x:Name="RevertButton" Content="还原此行" ToolTipService.ToolTip="Esc 还原此行并退出编辑" Click="OnRevertClick" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <!-- Left pane: the files. Beside the table in a wide window (draggable, 220-360), a drawer over it in a narrow one (placed by code). -->
+                            <Grid x:Name="PaneScrim" Grid.ColumnSpan="3" Background="Transparent" Visibility="Collapsed" Tapped="OnScrimTapped" />
+                            <Border x:Name="FilePane" Grid.Column="0">
+                                <Grid x:Name="PaneGrid" RowSpacing="6" Padding="8,8,8,8">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="FileSearch" PlaceholderText="搜索字幕" AutomationProperties.Name="搜索字幕文件" ToolTipService.ToolTip="搜索字幕（Ctrl+F）"
+                                                 TextChanged="OnFileSearchChanged" />
+                                        <DropDownButton x:Name="FilterButton" Grid.Column="1" AutomationProperties.Name="按状态筛选文件">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <FontIcon infra:IconBinding.Name="Filter" FontSize="14" />
+                                                <TextBlock x:Name="FilterButtonText" Text="全部" />
+                                            </StackPanel>
+                                            <DropDownButton.Flyout>
+                                                <MenuFlyout x:Name="FilterMenu" Placement="BottomEdgeAlignedRight" />
+                                            </DropDownButton.Flyout>
+                                        </DropDownButton>
+                                    </Grid>
+                                    <Button x:Name="SelectAllButton" Grid.Row="1" Content="全选" HorizontalAlignment="Left" Click="OnSelectAllClick"
+                                            AutomationProperties.Name="全选当前列表的字幕文件" ToolTipService.ToolTip="全选当前搜索和筛选下的文件；已全选时再次点击取消全选。" />
+                                    <ListView x:Name="DocumentList" Grid.Row="2" SelectionMode="Single" KeyDown="OnDocumentKeyDown" ItemTemplate="{StaticResource DocumentTemplate}"
+                                              ItemContainerStyle="{StaticResource VrfPaneRowStyle}" AutomationProperties.Name="已打开的字幕文件"
+                                              SelectionChanged="OnDocumentSelectionChanged" ContextRequested="OnDocumentContextRequested">
+                                        <ListView.ContextFlyout>
+                                            <MenuFlyout x:Name="DocumentMenu">
+                                                <MenuFlyoutItem x:Name="DocMenuTick" Text="勾选" Click="OnDocMenuTickClick" />
+                                                <MenuFlyoutItem x:Name="DocMenuCopyPath" Text="复制完整路径" infra:IconBinding.Name="Copy" Click="OnCopyPathClick" />
+                                                <MenuFlyoutItem x:Name="DocMenuOpenFolder" Text="打开所在文件夹" infra:IconBinding.Name="OpenFolder" Click="OnOpenFolderClick" />
+                                                <MenuFlyoutSeparator />
+                                                <MenuFlyoutItem x:Name="DocMenuRemove" Text="仅移除这个记录" Click="OnDocMenuRemoveClick" />
+                                            </MenuFlyout>
+                                        </ListView.ContextFlyout>
+                                    </ListView>
+                                    <TextBlock x:Name="EmptyFiles" Grid.Row="2" Margin="8" Style="{StaticResource VrfMutedTextStyle}" TextWrapping="Wrap" Visibility="Collapsed"
+                                               Text="没有符合搜索或状态筛选的文件。" IsHitTestVisible="False" />
+
+                                    <!-- Batch bar: only while files are ticked. It acts on the ticked files, never on the open file by default. -->
+                                    <Grid x:Name="BatchBar" Grid.Row="3" Visibility="Collapsed" RowSpacing="6">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Rectangle Height="1" Fill="{ThemeResource VrfLineBrush}" VerticalAlignment="Top" />
+                                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+                                            <TextBlock x:Name="BatchText" Style="{StaticResource VrfBodyTextStyle}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                                        </StackPanel>
+                                        <controls:WrapPanel Grid.Row="1" HorizontalSpacing="6" VerticalSpacing="6">
+                                            <Button x:Name="BatchStartButton" Content="继续" Click="OnStartSelectedClick" ToolTipService.ToolTip="开始或继续翻译勾选的文件" />
+                                            <Button x:Name="BatchPauseButton" Content="暂停" Click="OnPauseClick" ToolTipService.ToolTip="暂停勾选的文件（翻译运行中）；暂停的文件之后可继续" />
+                                            <DropDownButton x:Name="MoreFilesButton" Content="更多" AutomationProperties.Name="勾选文件的更多操作">
+                                                <DropDownButton.Flyout>
+                                                    <MenuFlyout>
+                                                        <MenuFlyoutItem x:Name="BatchExportItem" Text="导出所选译文…" infra:IconBinding.Name="Export" Click="OnExportSelectedClick" />
+                                                        <MenuFlyoutSeparator />
+                                                        <MenuFlyoutItem x:Name="RemoveButton" Text="仅移除勾选的记录" Click="OnRemoveClick"
+                                                                        ToolTipService.ToolTip="只从列表移除，不删除磁盘上的 SRT；可从筛选菜单恢复记录。" />
+                                                        <MenuFlyoutItem x:Name="DeleteRecordsItem" Text="删除记录和断点…" infra:IconBinding.Name="Delete" Click="OnDeleteRecordsClick"
+                                                                        Foreground="{ThemeResource VrfDangerForegroundBrush}" />
+                                                    </MenuFlyout>
+                                                </DropDownButton.Flyout>
+                                            </DropDownButton>
+                                        </controls:WrapPanel>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <controls:LogViewer x:Name="Log" Grid.Row="1" Title="翻译日志" Visibility="Collapsed" />
+
+                <!-- Status bar: summary / checkpoint on the left; task actions and the primary action with its automatic scope on the right. -->
+                <controls:WorkspaceStatusBar x:Name="StatusBar" Grid.Row="2">
+                    <controls:WorkspaceStatusBar.Extra>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <DropDownButton x:Name="TaskMenuButton" AutomationProperties.Name="任务操作">
+                                <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon infra:IconBinding.Name="More" FontSize="14" /><TextBlock Text="任务操作" /></StackPanel>
+                                <DropDownButton.Flyout>
+                                    <MenuFlyout Placement="TopEdgeAlignedRight">
+                                        <MenuFlyoutItem x:Name="RetranslateCurrentButton" Text="整篇重译当前文件…（替换现有译文）" Click="OnRetranslateCurrentClick" />
+                                        <MenuFlyoutItem x:Name="RetranslateAllButton" Text="整篇重译全部文件…（替换现有译文）" Click="OnRetranslateAllClick" />
+                                        <MenuFlyoutSeparator />
+                                        <MenuFlyoutItem x:Name="PrioritizeButton" Text="优先翻译当前文件（运行中）" Click="OnPrioritizeClick" />
+                                        <MenuFlyoutItem x:Name="AppendButton" Text="把勾选的文件追加到运行中的任务" Click="OnAppendClick" />
+                                        <MenuFlyoutSeparator />
+                                        <MenuFlyoutItem x:Name="ClearFinishedButton" Text="清理已完成的文件（保留可恢复记录）" Click="OnClearFinishedClick" />
+                                    </MenuFlyout>
+                                </DropDownButton.Flyout>
+                            </DropDownButton>
+                        </StackPanel>
+                    </controls:WorkspaceStatusBar.Extra>
+                    <controls:WorkspaceStatusBar.PrimaryAction>
+                        <Grid>
+                            <!-- The primary action names its automatic scope: ticked files if any, otherwise the open file. Start and stop share the slot. -->
+                            <StackPanel x:Name="StartGroup" Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="StartMain" Style="{StaticResource VrfAccentButtonStyle}" Click="OnPrimaryClick" AutomationProperties.Name="开始翻译">
+                                    <TextBlock x:Name="StartText" Text="开始翻译（当前文件）" />
+                                </Button>
+                            </StackPanel>
+                            <Button x:Name="StopButton" Visibility="Collapsed" Click="OnStopClick" AutomationProperties.Name="停止翻译"
+                                    ToolTipService.ToolTip="停止翻译；已完成的译文会保留，之后可以继续。">
+                                <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon infra:IconBinding.Name="Stop" FontSize="14" /><TextBlock x:Name="StopText" Text="停止翻译" /></StackPanel>
+                            </Button>
+                        </Grid>
+                    </controls:WorkspaceStatusBar.PrimaryAction>
+                </controls:WorkspaceStatusBar>
+            </Grid>
+        </Border>
+
+        <!-- "检查字幕与人名": a modal dialog layer over the page (like Qt's modal check dialog, 960 x 640 at most). It is a layer in the page and not a
+             ContentDialog because the check itself opens dialogs (the common-word decision, the dictionary picker), and only one ContentDialog can be open. -->
+        <Grid x:Name="CheckOverlay" Grid.RowSpan="2" Visibility="Collapsed" Canvas.ZIndex="20">
+            <Border Background="#66000000" />
+            <Border x:Name="CheckDialog" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="{ThemeResource OverlayCornerRadius}"
+                    Background="{ThemeResource VrfAppBackgroundBrush}" BorderBrush="{ThemeResource VrfLineBrush}" BorderThickness="1"
+                    AutomationProperties.Name="检查字幕与人名">
+                <Border Background="{ThemeResource VrfSurfaceBrush}" CornerRadius="{ThemeResource OverlayCornerRadius}">
+                    <ScrollViewer x:Name="CheckScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled" SizeChanged="OnCheckScrollSizeChanged">
+                        <controls:CheckPanel x:Name="Check" CloseRequested="OnCheckCloseRequested" TabNavigation="Cycle" />
+                    </ScrollViewer>
+                </Border>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

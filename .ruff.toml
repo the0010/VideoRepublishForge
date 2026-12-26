@@ -1,0 +1,7 @@
+# 只排除 vendored 的第三方文件：`tools/yt-dlp/yt-dlp-plugins/` 是从 bgutil POT
+# Provider 的上游 release 直接解包的副本，必须逐字节保持原样。此前一次
+# `ruff format .` 把插件里的 `logger.trace(f'...{token}')` 改写成
+# `logger.trace("...{}...", token)` 两个位置参数，而 yt-dlp 的
+# `IEContentProviderLogger.trace()` 只收一个 —— 于是每次成功签发 PO Token 之后
+# 立刻抛 TypeError，YouTube 的在线字幕与 DASH 档位被静默丢弃，日志里毫无痕迹。
+extend-exclude = ["tools/yt-dlp/yt-dlp-plugins"]
